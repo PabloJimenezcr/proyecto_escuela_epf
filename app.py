@@ -138,7 +138,18 @@ from controllers.calendar_controller import (
     eliminar_evento_calendario,
     obtener_eventos_para_usuario
 )
-
+from controllers.calendar_view_controller import (
+    MESES,
+    crear_actividad,
+    obtener_actividades,
+    obtener_anios_calendario,
+    obtener_calendario_escolar,
+    obtener_eventos_de_grupos,
+    obtener_grupo_de_usuario_estudiante,
+    obtener_grupos_de_docente,
+    obtener_grupos_de_hijos,
+    obtener_grupos_para_actividades
+)
 app = Flask(__name__)
 # llave de cifrado para proteger la sesion del usuario
 app.secret_key = 'clave_secretaEPF'
@@ -2168,6 +2179,151 @@ def admin_calendario():
         mes_filtro=mes_filtro,
         alcance_filtro=alcance_filtro
     )
+# ============================================================
+# EPF-11-06 - CALENDARIO ESCOLAR
+# ============================================================
 
+@app.route('/calendario/escolar', methods=['GET'])
+def calendario_escolar():
+
+    if 'id_usuario' not in session:
+        return redirect(url_for('login'))
+
+    anio = request.args.get('anio', '').strip()
+    mes = request.args.get('mes', '').strip()
+
+    bloques = obtener_calendario_escolar(
+        int(anio) if anio.isdigit() else None,
+        int(mes) if mes.isdigit() and 1 <= int(mes) <= 12 else None
+    )
+
+    return render_template(
+        'admin/calendario_escolar.html',
+        bloques=bloques,
+        anios=obtener_anios_calendario(),
+        meses=MESES,
+        sel={'anio': anio, 'mes': mes}
+    )
+# ============================================================
+# EPF-11-05 - EVENTOS DEL GRUPO (ESTUDIANTE)
+# ============================================================
+
+@app.route('/estudiante/calendario', methods=['GET'])
+def estudiante_calendario():
+
+    if 'id_usuario' not in session:
+        return redirect(url_for('login'))
+
+    if session.get('rol_usuario') != 'Estudiante':
+        return redirect(url_for('dashboard'))
+
+    grupo = obtener_grupo_de_usuario_estudiante(session['id_usuario'])
+
+    eventos = obtener_eventos_de_grupos([grupo['id_grupo']] if grupo else [])
+
+    return render_template(
+        'admin/calendario_grupo.html',
+        titulo='Eventos de mi grupo',
+        kicker='EPF-11-05',
+        subtitulo=f"Grupo {grupo['nombre']}" if grupo else "No se encontró tu grupo",
+        eventos=eventos
+    )
+
+
+# ============================================================
+# EPF-11-05 - EVENTOS DEL GRUPO DE LOS HIJOS (PADRE)
+# ============================================================
+
+@app.route('/padre/calendario', methods=['GET'])
+def padre_calendario():
+
+    if 'id_usuario' not in session:
+        return redirect(url_for('login'))
+
+    if session.get('rol_usuario') != 'Padre de Familia':
+        return redirect(url_for('dashboard'))
+
+    grupos = obtener_grupos_de_hijos(session['id_usuario'])
+
+    eventos = obtener_eventos_de_grupos([g['id_grupo'] for g in grupos])
+
+    return render_template(
+        'admin/calendario_grupo.html',
+        titulo='Eventos de los grupos de mis hijos',
+        kicker='EPF-11-05',
+        subtitulo=("Grupos: " + ", ".join(g['nombre'] for g in grupos))
+                  if grupos else "No tienes estudiantes vinculados",
+        eventos=eventos
+    )
+# ============================================================
+# EPF-11-04 - EVENTOS DE LOS GRUPOS ASIGNADOS (DOCENTE)
+# ============================================================
+
+@app.route('/docente/calendario', methods=['GET'])
+def docente_calendario():
+
+    if 'id_usuario' not in session:
+        return redirect(url_for('login'))
+
+    if session.get('rol_usuario') not in ('Docente', 'Administrador'):
+        return redirect(url_for('dashboard'))
+
+    grupos = obtener_grupos_de_docente(session['id_usuario'])
+
+    eventos = obtener_eventos_de_grupos([g['id_grupo'] for g in grupos])
+
+    return render_template(
+        'admin/calendario_grupo.html',
+        titulo='Eventos de mis grupos',
+        kicker='EPF-11-04',
+        subtitulo=("Grupos: " + ", ".join(g['nombre'] for g in grupos))
+                  if grupos else "No tienes grupos asignados",
+        eventos=eventos
+    )
+# ============================================================
+# EPF-11-03 - ACTIVIDADES Y FECHAS LIMITE
+# ============================================================
+
+@app.route('/calendario/actividades', methods=['GET'])
+def calendario_actividades():
+
+    if 'id_usuario' not in session:
+        return redirect(url_for('login'))
+
+    if session.get('rol_usuario') not in ('Docente', 'Administrador'):
+        return redirect(url_for('dashboard'))
+
+    grupos = obtener_grupos_para_actividades(session['id_usuario'], session['rol_usuario'])
+
+    return render_template(
+        'admin/calendario_actividades.html',
+        grupos=grupos,
+        actividades=obtener_actividades([g['id_grupo'] for g in grupos])
+    )
+
+
+@app.route('/calendario/actividades/nueva', methods=['POST'])
+def calendario_actividades_nueva():
+
+    if 'id_usuario' not in session:
+        return redirect(url_for('login'))
+
+    if session.get('rol_usuario') not in ('Docente', 'Administrador'):
+        return redirect(url_for('dashboard'))
+
+    grupos = obtener_grupos_para_actividades(session['id_usuario'], session['rol_usuario'])
+
+    exito, mensaje = crear_actividad(
+        session['id_usuario'],
+        request.form.get('titulo'),
+        request.form.get('descripcion'),
+        request.form.get('fecha'),
+        request.form.get('id_grupo'),
+        [g['id_grupo'] for g in grupos]
+    )
+
+    clave = 'success' if exito else 'error'
+
+    return redirect(url_for('calendario_actividades', **{clave: mensaje}))
 if __name__ == '__main__':
     app.run(debug=True)

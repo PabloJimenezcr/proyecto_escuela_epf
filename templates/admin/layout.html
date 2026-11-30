@@ -62,10 +62,38 @@
                         class="sidebar-link {% if request.endpoint == 'admin_calendario' %}active{% endif %}">
                         <i class="ri-calendar-event-line"></i><span>Calendario</span>
                     </a>
+                    <a href="{{ url_for('calendario_escolar') }}"
+                    class="sidebar-link {% if request.endpoint == 'calendario_escolar' %}active{% endif %}">
+                    <i class="ri-calendar-event-line"></i><span>Calendario escolar</span>
+                    </a>
+                    {% if session.get('rol_usuario') in ['Docente', 'Administrador'] %}
+                    <a href="{{ url_for('calendario_actividades') }}"
+                        class="sidebar-link {% if request.endpoint == 'calendario_actividades' %}active{% endif %}">
+                        <i class="ri-calendar-todo-line"></i><span>Actividades</span>
+                    </a>
+                    {% endif %}
+                    {% if session.get('rol_usuario') == 'Estudiante' %}
+                     <a href="{{ url_for('estudiante_calendario') }}"
+                     class="sidebar-link {% if request.endpoint == 'estudiante_calendario' %}active{% endif %}">
+                     <i class="ri-calendar-check-line"></i><span>Eventos de mi grupo</span>
+                    </a>
+                    {% endif %}
+
+                    {% if session.get('rol_usuario') == 'Padre de Familia' %}
+                    <a href="{{ url_for('padre_calendario') }}"
+                        class="sidebar-link {% if request.endpoint == 'padre_calendario' %}active{% endif %}">
+                        <i class="ri-calendar-check-line"></i><span>Eventos de mis hijos</span>
+                    </a>
+                    {% endif %}
                     <a href="#" class="sidebar-link disabled-link">
                         <i class="ri-megaphone-line"></i><span>Comunicados</span>
                     </a>
-
+                    {% if session.get('rol_usuario') == 'Docente' %}
+                    <a href="{{ url_for('docente_calendario') }}"
+                        class="sidebar-link {% if request.endpoint == 'docente_calendario' %}active{% endif %}">
+                        <i class="ri-calendar-check-line"></i><span>Eventos de mis grupos</span>
+                    </a>
+                    {% endif %}
                     <!-- Rol Docente / Administrador -->
                     <a href="{{ url_for('admin_tareas') }}"
                         class="sidebar-link {% if request.endpoint == 'admin_tareas' %}active{% endif %}">

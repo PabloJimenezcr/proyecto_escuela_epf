@@ -1,0 +1,84 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}EPF | Calendario escolar{% endblock %}
+
+{% block content %}
+<section class="groups-page ce-page">
+
+    <div class="page-heading">
+        <div class="page-heading-main">
+            <div class="page-heading-icon"><i class="ri-calendar-event-line"></i></div>
+            <div>
+                <span class="page-kicker">EPF-11-06</span>
+                <h1>Calendario escolar</h1>
+                <p>Consulta los eventos de toda la institución.</p>
+            </div>
+        </div>
+    </div>
+
+    <article class="dashboard-panel">
+        <form method="GET" action="{{ url_for('calendario_escolar') }}" class="ce-form">
+            <label>Año
+                <select name="anio">
+                    <option value="">Todos</option>
+                    {% for a in anios %}
+                    <option value="{{ a }}" {% if sel.anio == a|string %}selected{% endif %}>{{ a }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Mes
+                <select name="mes">
+                    <option value="">Todos</option>
+                    {% for i in range(1, 13) %}
+                    <option value="{{ i }}" {% if sel.mes == i|string %}selected{% endif %}>{{ meses[i] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="ce-btn"><i class="ri-search-line"></i> Filtrar</button>
+        </form>
+    </article>
+
+    {% for b in bloques %}
+    <article class="dashboard-panel">
+        <div class="panel-header">
+            <div>
+                <span class="panel-eyebrow">{{ b.eventos|length }} EVENTO(S)</span>
+                <h2>{{ b.titulo_mes }}</h2>
+            </div>
+        </div>
+        <table class="ce-tabla">
+            <thead><tr><th style="width:130px">Fecha</th><th>Evento</th><th>Descripción</th></tr></thead>
+            <tbody>
+            {% for e in b.eventos %}
+                <tr>
+                    <td>{{ e.fecha.strftime('%d/%m/%Y') }}</td>
+                    <td><strong>{{ e.titulo }}</strong></td>
+                    <td>{{ e.descripcion or '-' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </article>
+    {% else %}
+    <article class="dashboard-panel">
+        <p class="ce-vacio">No hay eventos institucionales para el filtro seleccionado.</p>
+    </article>
+    {% endfor %}
+
+</section>
+
+<style>
+.ce-page .dashboard-panel { margin-bottom:24px; }
+.ce-page .ce-form { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+.ce-page .ce-form label { display:flex; flex-direction:column; gap:4px; font-size:.78rem; font-weight:600; color:#6b7280; }
+.ce-page select { padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:.9rem; min-width:160px; background:#fff; }
+.ce-page .ce-tabla { width:100%; border-collapse:collapse; }
+.ce-page .ce-tabla th { text-align:left; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase;
+                        color:#6b7280; padding:10px 12px; border-bottom:1px solid #e5e7eb; }
+.ce-page .ce-tabla td { padding:12px; border-bottom:1px solid #f0f2f5; font-size:.9rem; }
+.ce-page .ce-vacio { text-align:center; color:#6b7280; padding:24px; }
+.ce-btn { display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border:0; border-radius:8px;
+          background:#1b3d5e; color:#fff; font-weight:600; font-size:.85rem; cursor:pointer; }
+.ce-btn:hover { background:#0f2a43; }
+</style>
+{% endblock %}

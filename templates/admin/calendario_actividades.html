@@ -1,0 +1,120 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}EPF | Actividades{% endblock %}
+
+{% block content %}
+<section class="groups-page ca-page">
+
+    <div class="page-heading">
+        <div class="page-heading-main">
+            <div class="page-heading-icon"><i class="ri-calendar-todo-line"></i></div>
+            <div>
+                <span class="page-kicker">EPF-11-03</span>
+                <h1>Actividades y fechas límite</h1>
+                <p>Agrega actividades al calendario de tus grupos.</p>
+            </div>
+        </div>
+    </div>
+
+    {% if request.args.get('success') %}
+    <div class="custom-alert success-alert">
+        <div class="custom-alert-icon"><i class="ri-checkbox-circle-line"></i></div>
+        <div class="custom-alert-content">
+            <strong>Acción realizada</strong>
+            <span>{{ request.args.get('success') }}</span>
+        </div>
+        <button type="button" class="custom-alert-close" onclick="this.parentElement.remove()">
+            <i class="ri-close-line"></i>
+        </button>
+    </div>
+    {% endif %}
+
+    {% if request.args.get('error') %}
+    <div class="custom-alert error-alert">
+        <div class="custom-alert-icon"><i class="ri-error-warning-line"></i></div>
+        <div class="custom-alert-content">
+            <strong>No se pudo completar la acción</strong>
+            <span>{{ request.args.get('error') }}</span>
+        </div>
+        <button type="button" class="custom-alert-close" onclick="this.parentElement.remove()">
+            <i class="ri-close-line"></i>
+        </button>
+    </div>
+    {% endif %}
+
+    <article class="dashboard-panel">
+        <div class="panel-header">
+            <div>
+                <span class="panel-eyebrow">NUEVA ACTIVIDAD</span>
+                <h2>Agregar actividad</h2>
+            </div>
+        </div>
+
+        {% if grupos %}
+        <form method="POST" action="{{ url_for('calendario_actividades_nueva') }}" class="ca-form">
+            <label>Título
+                <input type="text" name="titulo" maxlength="130" required>
+            </label>
+            <label>Grupo
+                <select name="id_grupo" required>
+                    <option value="">Selecciona...</option>
+                    {% for g in grupos %}
+                    <option value="{{ g.id_grupo }}">{{ g.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Fecha límite
+                <input type="date" name="fecha" required>
+            </label>
+            <label class="ca-ancho">Descripción (opcional)
+                <input type="text" name="descripcion" maxlength="300">
+            </label>
+            <button type="submit" class="ca-btn"><i class="ri-add-line"></i> Agregar</button>
+        </form>
+        {% else %}
+        <p class="ca-vacio">No tienes grupos asignados.</p>
+        {% endif %}
+    </article>
+
+    <article class="dashboard-panel">
+        <div class="panel-header">
+            <div>
+                <span class="panel-eyebrow">PRÓXIMAS</span>
+                <h2>Actividades ({{ actividades|length }})</h2>
+            </div>
+        </div>
+        <table class="ca-tabla">
+            <thead><tr><th style="width:120px">Fecha límite</th><th>Actividad</th><th>Grupo</th><th>Descripción</th></tr></thead>
+            <tbody>
+            {% for a in actividades %}
+                <tr>
+                    <td>{{ a.fecha.strftime('%d/%m/%Y') }}</td>
+                    <td><strong>{{ a.titulo.replace('[Actividad] ', '') }}</strong></td>
+                    <td>{{ a.grupo }}</td>
+                    <td>{{ a.descripcion or '-' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="ca-vacio">Aún no hay actividades.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </article>
+
+</section>
+
+<style>
+.ca-page .dashboard-panel { margin-bottom:24px; }
+.ca-page .ca-form { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+.ca-page .ca-form label { display:flex; flex-direction:column; gap:4px; font-size:.78rem; font-weight:600; color:#6b7280; }
+.ca-page input, .ca-page select { padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:.9rem; background:#fff; min-width:180px; }
+.ca-page .ca-ancho { flex:1; min-width:260px; }
+.ca-page .ca-tabla { width:100%; border-collapse:collapse; }
+.ca-page .ca-tabla th { text-align:left; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase;
+                        color:#6b7280; padding:10px 12px; border-bottom:1px solid #e5e7eb; }
+.ca-page .ca-tabla td { padding:12px; border-bottom:1px solid #f0f2f5; font-size:.9rem; }
+.ca-page .ca-vacio { text-align:center; color:#6b7280; padding:24px; }
+.ca-btn { display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border:0; border-radius:8px;
+          background:#1b3d5e; color:#fff; font-weight:600; font-size:.85rem; cursor:pointer; }
+.ca-btn:hover { background:#0f2a43; }
+</style>
+{% endblock %}

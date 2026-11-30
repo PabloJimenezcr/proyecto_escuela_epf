@@ -1,0 +1,60 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}EPF | {{ titulo }}{% endblock %}
+
+{% block content %}
+<section class="groups-page cg-page">
+
+    <div class="page-heading">
+        <div class="page-heading-main">
+            <div class="page-heading-icon"><i class="ri-calendar-check-line"></i></div>
+            <div>
+                <span class="page-kicker">{{ kicker }}</span>
+                <h1>{{ titulo }}</h1>
+                <p>{{ subtitulo }}</p>
+            </div>
+        </div>
+    </div>
+
+    <article class="dashboard-panel">
+        <div class="cg-wrap">
+            <table class="cg-tabla">
+                <thead>
+                    <tr><th style="width:120px">Fecha</th><th>Evento</th><th>Descripción</th><th>Alcance</th></tr>
+                </thead>
+                <tbody>
+                {% for e in eventos %}
+                    <tr>
+                        <td>{{ e.fecha.strftime('%d/%m/%Y') }}</td>
+                        <td><strong>{{ e.titulo }}</strong></td>
+                        <td>{{ e.descripcion or '-' }}</td>
+                        <td>
+                            {% if e.alcance == 'institucional' %}
+                            <span class="cg-chip">Institucional</span>
+                            {% else %}
+                            <span class="cg-chip cg-grupo">Grupo {{ e.grupo }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="cg-vacio">No hay eventos para mostrar.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+</section>
+
+<style>
+.cg-page .cg-wrap { overflow-x:auto; }
+.cg-page .cg-tabla { width:100%; border-collapse:collapse; }
+.cg-page .cg-tabla th { text-align:left; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase;
+                        color:#6b7280; padding:10px 12px; border-bottom:1px solid #e5e7eb; }
+.cg-page .cg-tabla td { padding:12px; border-bottom:1px solid #f0f2f5; font-size:.9rem; }
+.cg-page .cg-vacio { text-align:center; color:#6b7280; padding:24px; }
+.cg-page .cg-chip { display:inline-block; padding:3px 12px; border-radius:999px; background:#e0ecf8;
+                    color:#1b3d5e; font-weight:600; font-size:.78rem; }
+.cg-page .cg-grupo { background:#fef3c7; color:#92400e; }
+</style>
+{% endblock %}
