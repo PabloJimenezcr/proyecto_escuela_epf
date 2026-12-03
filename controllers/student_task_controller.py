@@ -30,20 +30,41 @@ def student_tasks_view():
     # ==========================================
     # CARGAR LISTA DE TAREAS (GET)
     # ==========================================
-    cursor.execute("""
-        SELECT t.*, m.nombre AS nombre_materia, te.fecha_entrega AS entregado_fecha
-        FROM tareas t
-        INNER JOIN materias m ON t.id_materia = m.id_materia
-        LEFT JOIN tarea_entregas te ON t.id_tarea = te.id_tarea AND te.id_estudiante = %s
-        WHERE t.id_grupo = %s
-        ORDER BY t.fecha_entrega ASC
-    """, (id_estudiante, id_grupo))
-    tareas = cursor.fetchall()
+    entregas_disponibles = True
+    try:
+        cursor.execute("""
+            SELECT t.*, m.nombre AS nombre_materia, te.fecha_entrega AS entregado_fecha
+            FROM tareas t
+            INNER JOIN materias m ON t.id_materia = m.id_materia
+            LEFT JOIN tarea_entregas te ON t.id_tarea = te.id_tarea AND te.id_estudiante = %s
+            WHERE t.id_grupo = %s
+            ORDER BY t.fecha_entrega ASC
+        """, (id_estudiante, id_grupo))
+        tareas = cursor.fetchall()
+    except Exception as error:
+        entregas_disponibles = False
+        print(f"No se pudo consultar el registro de entregas: {error}")
+        cursor.execute("""
+            SELECT t.*, m.nombre AS nombre_materia, NULL AS entregado_fecha
+            FROM tareas t
+            INNER JOIN materias m ON t.id_materia = m.id_materia
+            WHERE t.id_grupo = %s
+            ORDER BY t.fecha_entrega ASC
+        """, (id_grupo,))
+        tareas = cursor.fetchall()
+        flash(
+            'Puedes consultar las tareas, pero el registro de entregas todavía no está habilitado en la base de datos.',
+            'warning'
+        )
     
     cursor.close()
     db.close()
     
-    return render_template('admin/estudiante_tareas.html', tareas=tareas)
+    return render_template(
+        'admin/estudiante_tareas.html',
+        tareas=tareas,
+        entregas_disponibles=entregas_disponibles
+    )
 
 #-
 
@@ -55,6 +76,16 @@ def student_view_task_logic(id_tarea):
     id_usuario_estudiante = session['id_usuario']
     db = get_db_connection()
     cursor = db.cursor(dictionary=True)
+
+    cursor.execute("SHOW TABLES LIKE 'tarea_entregas'")
+    if not cursor.fetchone():
+        flash(
+            'No se puede registrar la entrega porque la tabla de entregas todavía no está creada en la base de datos.',
+            'danger'
+        )
+        cursor.close()
+        db.close()
+        return redirect(url_for('estudiante_tareas'))
     
     cursor.execute("SELECT id_estudiante FROM estudiantes WHERE id_usuario = %s", (id_usuario_estudiante,))
     estudiante = cursor.fetchone()

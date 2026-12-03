@@ -224,10 +224,7 @@
 
 .dashboard-stats {
     display: grid;
-
-    grid-template-columns:
-        repeat(4, minmax(0, 1fr));
-
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
 }
 
@@ -1106,4 +1103,579 @@
             1.62rem;
     }
 
+}
+
+// ============================================================
+// DASHBOARD ADMINISTRATIVO ACTUALIZADO
+// ============================================================
+
+.dashboard-hero-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 20px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: $text-xs;
+}
+
+.dashboard-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.dashboard-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.dashboard-section-heading h2 {
+    margin: 6px 0 0;
+    color: $primary-dark;
+    font-family: $font-title;
+    font-size: $text-lg;
+    font-weight: $font-bold;
+}
+
+.dashboard-section-note {
+    color: $text-light;
+    font-size: $text-xs;
+}
+
+.dashboard-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stat-card {
+    height: 100%;
+}
+
+.activity-count {
+    padding: 6px 10px;
+    border-radius: $radius-pill;
+    background: $background-secondary;
+    color: $text-secondary;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    white-space: nowrap;
+}
+
+.activity-item-link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: $transition-fast;
+}
+
+.activity-item-link:hover {
+    padding-left: 9px;
+    padding-right: 9px;
+    background: rgba(32, 99, 155, 0.035);
+}
+
+.activity-item-link:focus-visible {
+    outline: 2px solid $primary-light;
+    outline-offset: 3px;
+}
+
+.activity-icon.purple {
+    background: rgba(99, 76, 191, 0.10);
+    color: #634cbf;
+}
+
+.activity-empty {
+    display: flex;
+    min-height: 190px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: $text-secondary;
+    text-align: center;
+}
+
+.activity-empty i {
+    color: $text-light;
+    font-size: 2rem;
+}
+
+.activity-empty strong {
+    color: $primary-dark;
+    font-size: $text-sm;
+}
+
+.activity-empty span {
+    max-width: 310px;
+    font-size: $text-xs;
+    line-height: 1.6;
+}
+
+.quick-action-icon.purple {
+    background: rgba(99, 76, 191, 0.10);
+    color: #634cbf;
+}
+
+.dashboard-flash-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.dashboard-flash {
+    padding: 12px 15px;
+    border: 1px solid #f1c4c4;
+    border-radius: 10px;
+    background: #fff1f1;
+    color: #b42318;
+    font-size: $text-sm;
+}
+
+.dashboard-flash.success {
+    border-color: #b7e4ce;
+    background: #edf9f2;
+    color: #167347;
+}
+
+.dashboard-status-panel.is-error {
+    border-color: rgba(180, 35, 24, 0.18);
+    background: linear-gradient(
+        90deg,
+        rgba(180, 35, 24, 0.06),
+        rgba(255, 255, 255, 0.94)
+    );
+}
+
+.dashboard-status-panel.is-error .status-icon {
+    background: rgba(180, 35, 24, 0.10);
+    color: #b42318;
+}
+
+.dashboard-status-panel.is-error .system-status {
+    border-color: rgba(180, 35, 24, 0.16);
+    background: rgba(180, 35, 24, 0.08);
+    color: #b42318;
+}
+
+.system-status.is-error .status-dot {
+    background: #b42318;
+    box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.10);
+}
+
+@media (max-width: 1200px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .dashboard-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-section-note {
+        display: none;
+    }
+
+    .dashboard-hero-meta {
+        align-items: flex-start;
+        line-height: 1.5;
+    }
+
+    .activity-count {
+        display: none;
+    }
+}
+
+@media (max-width: 430px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+// ============================================================
+// DASHBOARD PADRE DE FAMILIA
+// ============================================================
+
+.parent-dashboard .parent-dashboard-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.parent-dashboard .parent-attendance-stat .stat-value small {
+    margin-left: 2px;
+    font-size: 0.58em;
+    font-weight: $font-bold;
+}
+
+.parent-dashboard .stat-no-data {
+    color: $text-light;
+}
+
+.parent-panel-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $primary-light;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: $transition-fast;
+}
+
+.parent-panel-link:hover {
+    color: $primary-dark;
+}
+
+.parent-children-list,
+.parent-events-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.parent-child-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 0;
+    border-bottom: 1px solid $border-color;
+}
+
+.parent-child-card:first-child {
+    padding-top: 2px;
+}
+
+.parent-child-card:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.parent-child-avatar {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: rgba(32, 99, 155, 0.09);
+    color: $primary-light;
+    font-size: 1.25rem;
+}
+
+.parent-child-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.parent-child-info strong {
+    color: $text-color;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+}
+
+.parent-child-info span {
+    color: $text-secondary;
+    font-size: $text-xs;
+}
+
+.parent-child-info small {
+    color: $text-light;
+    font-size: 0.68rem;
+}
+
+.parent-child-action {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid $border-color;
+    border-radius: 10px;
+    color: $text-secondary;
+    text-decoration: none;
+    transition: $transition-fast;
+}
+
+.parent-child-action:hover {
+    border-color: rgba(32, 99, 155, 0.2);
+    background: rgba(32, 99, 155, 0.06);
+    color: $primary-light;
+}
+
+.parent-dashboard-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 190px;
+    padding: 25px 18px;
+    color: $text-secondary;
+    text-align: center;
+}
+
+.parent-dashboard-empty > i {
+    margin-bottom: 10px;
+    color: $primary-light;
+    font-size: 1.8rem;
+}
+
+.parent-dashboard-empty strong {
+    color: $text-color;
+    font-size: $text-sm;
+}
+
+.parent-dashboard-empty p {
+    max-width: 340px;
+    margin: 6px 0 0;
+    color: $text-secondary;
+    font-size: $text-xs;
+    line-height: 1.6;
+}
+
+.parent-dashboard-empty.compact {
+    min-height: 150px;
+}
+
+.parent-quick-actions .quick-action {
+    min-height: 65px;
+}
+
+.parent-activity-item {
+    color: inherit;
+    text-decoration: none;
+}
+
+.parent-activity-item:hover .activity-content strong {
+    color: $primary-light;
+}
+
+.parent-activity-item .activity-time {
+    text-align: right;
+}
+
+.parent-events-list {
+    gap: 0;
+}
+
+.parent-event-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 13px 0;
+    border-bottom: 1px solid $border-color;
+}
+
+.parent-event-item:first-child {
+    padding-top: 2px;
+}
+
+.parent-event-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.parent-event-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $primary-light;
+    font-size: $text-xs;
+    font-weight: $font-semibold;
+}
+
+.parent-event-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.parent-event-info strong {
+    color: $text-color;
+    font-size: $text-sm;
+    font-weight: $font-semibold;
+}
+
+.parent-event-info span {
+    color: $text-secondary;
+    font-size: $text-xs;
+}
+
+.parent-dashboard-status-error {
+    border-color: rgba(180, 35, 24, 0.18);
+    background: linear-gradient(90deg, rgba(180, 35, 24, 0.055), rgba(255, 255, 255, 0.94));
+}
+
+.parent-dashboard-status-error .status-icon {
+    background: rgba(180, 35, 24, 0.09);
+    color: #b42318;
+}
+
+.parent-dashboard-status-error .system-status {
+    border-color: rgba(180, 35, 24, 0.16);
+    background: rgba(180, 35, 24, 0.07);
+    color: #b42318;
+}
+
+.parent-dashboard-status-error .status-dot {
+    background: #b42318;
+    box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.1);
+}
+
+@media (max-width: 1200px) {
+    .parent-dashboard .parent-dashboard-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .parent-dashboard .parent-dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .parent-child-card {
+        gap: 10px;
+    }
+
+    .parent-panel-link {
+        font-size: 0.68rem;
+    }
+}
+
+@media (max-width: 430px) {
+    .parent-dashboard .parent-dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+// DASHBOARDS DOCENTE, ESTUDIANTE Y PERSONAL ADMINISTRATIVO
+.role-dashboard .role-dashboard-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.role-dashboard .role-dashboard-lower-grid {
+    align-items: stretch;
+}
+
+.role-dashboard .role-dashboard-group-card {
+    align-items: flex-start;
+}
+
+.role-dashboard .role-dashboard-group-card .parent-child-info span {
+    line-height: 1.5;
+}
+
+.role-dashboard .role-dashboard-empty-note {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border: 1px solid rgba(32, 99, 155, 0.12);
+    border-radius: 11px;
+    background: rgba(32, 99, 155, 0.045);
+    color: $text-secondary;
+    font-size: $text-xs;
+    line-height: 1.6;
+}
+
+.role-dashboard .role-dashboard-grade {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid $border-color;
+}
+
+.role-dashboard .role-dashboard-grade:last-child {
+    border-bottom: 0;
+}
+
+.role-dashboard .role-dashboard-grade-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.role-dashboard .role-dashboard-grade-info strong {
+    color: $text-color;
+    font-size: $text-sm;
+}
+
+.role-dashboard .role-dashboard-grade-info span,
+.role-dashboard .role-dashboard-grade-info small {
+    color: $text-secondary;
+    font-size: $text-xs;
+}
+
+.role-dashboard .role-dashboard-grade-value {
+    color: $primary-dark;
+    font-family: $font-title;
+    font-size: 1.25rem;
+    font-weight: $font-extrabold;
+}
+
+.role-dashboard .role-dashboard-intro {
+    padding: 18px;
+    border-radius: 13px;
+    background: #f7f9fc;
+}
+
+.role-dashboard .role-dashboard-intro strong {
+    display: block;
+    color: $primary-dark;
+    font-size: $text-md;
+}
+
+.role-dashboard .role-dashboard-intro span {
+    display: block;
+    margin-top: 5px;
+    color: $text-secondary;
+    font-size: $text-xs;
+    line-height: 1.6;
+}
+
+.role-dashboard .role-dashboard-status-error {
+    border-color: rgba(180, 35, 24, 0.18);
+    background: linear-gradient(90deg, rgba(180, 35, 24, 0.055), rgba(255, 255, 255, 0.94));
+}
+
+.role-dashboard .role-dashboard-status-error .status-icon {
+    background: rgba(180, 35, 24, 0.09);
+    color: #b42318;
+}
+
+.role-dashboard .role-dashboard-status-error .system-status {
+    border-color: rgba(180, 35, 24, 0.16);
+    background: rgba(180, 35, 24, 0.07);
+    color: #b42318;
+}
+
+.role-dashboard .role-dashboard-status-error .status-dot {
+    background: #b42318;
+    box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.1);
+}
+
+@media (max-width: 1200px) {
+    .role-dashboard .role-dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .role-dashboard .role-dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 430px) {
+    .role-dashboard .role-dashboard-stats {
+        grid-template-columns: 1fr;
+    }
 }

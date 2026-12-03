@@ -1,0 +1,296 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}EPF | Mi espacio familiar{% endblock %}
+
+{% block content %}
+<div class="dashboard-page parent-dashboard">
+
+    <section class="dashboard-hero parent-dashboard-hero">
+        <div class="dashboard-hero-content">
+            <span class="page-eyebrow">ESPACIO FAMILIAR</span>
+            <h1>
+                {{ saludo }},
+                <span>{{ session.get('nombre_usuario', 'Familia') }}</span>
+                <span class="hero-wave">👋</span>
+            </h1>
+            <p>
+                Consulta la información académica de tus hijos, revisa sus actividades
+                y mantente al tanto de los comunicados de la Escuela Enrique Pinto Fernández.
+            </p>
+        </div>
+        <div class="dashboard-hero-decoration">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-decoration-icon">
+                <i class="ri-parent-line"></i>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-stats parent-dashboard-stats">
+        <article class="stat-card stat-primary">
+            <div class="stat-card-header">
+                <div class="stat-icon"><i class="ri-parent-line"></i></div>
+                <span class="stat-trend">Familia</span>
+            </div>
+            <div class="stat-value">{{ total_hijos }}</div>
+            <div class="stat-label">Hijos vinculados</div>
+        </article>
+
+        <article class="stat-card stat-accent">
+            <div class="stat-card-header">
+                <div class="stat-icon"><i class="ri-mail-unread-line"></i></div>
+                <span class="stat-trend {% if comunicados_no_leidos > 0 %}positive{% endif %}">
+                    {% if comunicados_no_leidos > 0 %}Nuevos{% else %}Al día{% endif %}
+                </span>
+            </div>
+            <div class="stat-value">{{ comunicados_no_leidos }}</div>
+            <div class="stat-label">Comunicados sin leer</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-header">
+                <div class="stat-icon"><i class="ri-book-open-line"></i></div>
+                <span class="stat-trend">Académico</span>
+            </div>
+            <div class="stat-value">{{ tareas_vigentes }}</div>
+            <div class="stat-label">Tareas vigentes</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-card-header">
+                <div class="stat-icon"><i class="ri-calendar-event-line"></i></div>
+                <span class="stat-trend">Calendario</span>
+            </div>
+            <div class="stat-value">{{ total_eventos_proximos }}</div>
+            <div class="stat-label">Próximos eventos</div>
+        </article>
+
+        <article class="stat-card parent-attendance-stat">
+            <div class="stat-card-header">
+                <div class="stat-icon"><i class="ri-calendar-check-line"></i></div>
+                <span class="stat-trend">Asistencia</span>
+            </div>
+            <div class="stat-value">
+                {% if porcentaje_asistencia is not none %}
+                    {{ porcentaje_asistencia }}<small>%</small>
+                {% else %}
+                    <span class="stat-no-data">—</span>
+                {% endif %}
+            </div>
+            <div class="stat-label">Asistencia efectiva registrada</div>
+        </article>
+    </section>
+
+    <section class="dashboard-main-grid parent-dashboard-main-grid">
+
+        <article class="dashboard-panel parent-children-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="panel-eyebrow">INFORMACIÓN FAMILIAR</span>
+                    <h2>Mis hijos</h2>
+                </div>
+                <a href="{{ url_for('padre_info_academica_hijos') }}" class="parent-panel-link">
+                    Ver información <i class="ri-arrow-right-line"></i>
+                </a>
+            </div>
+
+            {% if hijos %}
+                <div class="parent-children-list">
+                    {% for hijo in hijos %}
+                        <div class="parent-child-card">
+                            <div class="parent-child-avatar">
+                                <i class="ri-user-3-line"></i>
+                            </div>
+                            <div class="parent-child-info">
+                                <strong>
+                                    {{ hijo.nombre }} {{ hijo.apellido1 }}
+                                    {% if hijo.apellido2 %}{{ hijo.apellido2 }}{% endif %}
+                                </strong>
+                                <span>
+                                    Grupo {{ hijo.nombre_grupo }} · {{ hijo.nivel }} {{ hijo.seccion }}
+                                </span>
+                                <small>Año lectivo {{ hijo.anio_lectivo }}</small>
+                            </div>
+                            <a
+                                href="{{ url_for('padre_info_academica_hijos', id_estudiante=hijo.id_estudiante) }}"
+                                class="parent-child-action"
+                                aria-label="Consultar información de {{ hijo.nombre }}"
+                                title="Consultar información académica"
+                            >
+                                <i class="ri-arrow-right-line"></i>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="parent-dashboard-empty">
+                    <i class="ri-parent-line"></i>
+                    <strong>No hay estudiantes vinculados</strong>
+                    <p>Cuando la institución vincule a tus hijos con tu cuenta, aparecerán aquí.</p>
+                </div>
+            {% endif %}
+        </article>
+
+        <article class="dashboard-panel quick-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="panel-eyebrow">ACCESOS DIRECTOS</span>
+                    <h2>Mi espacio familiar</h2>
+                </div>
+            </div>
+
+            <div class="quick-actions parent-quick-actions">
+                <a href="{{ url_for('padre_comunicados') }}" class="quick-action">
+                    <div class="quick-action-icon blue"><i class="ri-megaphone-line"></i></div>
+                    <div class="quick-action-content">
+                        <strong>Comunicados</strong>
+                        <span>{{ comunicados_no_leidos }} sin leer</span>
+                    </div>
+                    <i class="ri-arrow-right-line quick-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('padre_asistencia_hijos') }}" class="quick-action">
+                    <div class="quick-action-icon green"><i class="ri-calendar-check-line"></i></div>
+                    <div class="quick-action-content">
+                        <strong>Asistencia de mis hijos</strong>
+                        <span>Presencias y ausencias</span>
+                    </div>
+                    <i class="ri-arrow-right-line quick-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('padre_calificaciones') }}" class="quick-action">
+                    <div class="quick-action-icon purple"><i class="ri-medal-line"></i></div>
+                    <div class="quick-action-content">
+                        <strong>Calificaciones</strong>
+                        <span>Rendimiento académico</span>
+                    </div>
+                    <i class="ri-arrow-right-line quick-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('padre_tareas') }}" class="quick-action">
+                    <div class="quick-action-icon yellow"><i class="ri-book-open-line"></i></div>
+                    <div class="quick-action-content">
+                        <strong>Tareas de mis hijos</strong>
+                        <span>{{ tareas_vigentes }} asignadas a sus grupos</span>
+                    </div>
+                    <i class="ri-arrow-right-line quick-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('padre_calendario') }}" class="quick-action">
+                    <div class="quick-action-icon blue"><i class="ri-calendar-event-line"></i></div>
+                    <div class="quick-action-content">
+                        <strong>Calendario escolar</strong>
+                        <span>Eventos de sus grupos</span>
+                    </div>
+                    <i class="ri-arrow-right-line quick-arrow"></i>
+                </a>
+            </div>
+        </article>
+
+    </section>
+
+    <section class="dashboard-main-grid parent-dashboard-lower-grid">
+
+        <article class="dashboard-panel activity-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="panel-eyebrow">MOVIMIENTOS</span>
+                    <h2>Actividad reciente</h2>
+                </div>
+            </div>
+
+            {% if actividades %}
+                <div class="activity-list">
+                    {% for actividad in actividades %}
+                        <a href="{{ url_for(actividad.endpoint) }}" class="activity-item parent-activity-item">
+                            <div class="activity-icon {{ actividad.color }}">
+                                <i class="{{ actividad.icono }}"></i>
+                            </div>
+                            <div class="activity-content">
+                                <strong>{{ actividad.titulo }}</strong>
+                                <span>{{ actividad.descripcion }}</span>
+                            </div>
+                            <span class="activity-time">{{ actividad.fecha_texto }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="parent-dashboard-empty compact">
+                    <i class="ri-history-line"></i>
+                    <strong>Sin actividad reciente</strong>
+                    <p>Los comunicados y registros de asistencia aparecerán aquí.</p>
+                </div>
+            {% endif %}
+        </article>
+
+        <article class="dashboard-panel parent-events-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="panel-eyebrow">AGENDA ESCOLAR</span>
+                    <h2>Próximos eventos</h2>
+                </div>
+                <a href="{{ url_for('padre_calendario') }}" class="parent-panel-link">
+                    Ver calendario <i class="ri-arrow-right-line"></i>
+                </a>
+            </div>
+
+            {% if eventos_proximos %}
+                <div class="parent-events-list">
+                    {% for evento in eventos_proximos %}
+                        <div class="parent-event-item">
+                            <div class="parent-event-date">
+                                <i class="ri-calendar-event-line"></i>
+                                <span>{{ evento.fecha_texto }}</span>
+                            </div>
+                            <div class="parent-event-info">
+                                <strong>{{ evento.titulo }}</strong>
+                                <span>
+                                    {% if evento.alcance == 'institucional' %}
+                                        Evento institucional
+                                    {% elif evento.grupo %}
+                                        Grupo {{ evento.grupo }}
+                                    {% else %}
+                                        Actividad escolar
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="parent-dashboard-empty compact">
+                    <i class="ri-calendar-close-line"></i>
+                    <strong>No hay eventos próximos</strong>
+                    <p>Los próximos eventos institucionales y de los grupos de tus hijos aparecerán aquí.</p>
+                </div>
+            {% endif %}
+        </article>
+
+    </section>
+
+    <section class="dashboard-status-panel parent-dashboard-status {% if not db_connected %}parent-dashboard-status-error{% endif %}">
+        <div class="status-information">
+            <div class="status-icon">
+                <i class="{% if db_connected %}ri-shield-check-line{% else %}ri-error-warning-line{% endif %}"></i>
+            </div>
+            <div>
+                <span class="panel-eyebrow">ESPACIO FAMILIAR</span>
+                <h2>{% if db_connected %}Información familiar disponible{% else %}No se pudo verificar la conexión{% endif %}</h2>
+                <p>
+                    {% if db_connected %}
+                        Los datos mostrados corresponden a los estudiantes vinculados a esta cuenta.
+                    {% else %}
+                        Algunas secciones pueden no mostrar información hasta recuperar la conexión con la base de datos.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <div class="system-status">
+            <span class="status-dot"></span>
+            <strong>{% if db_connected %}Conectado{% else %}Sin conexión{% endif %}</strong>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

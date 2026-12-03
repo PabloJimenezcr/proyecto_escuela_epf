@@ -1,0 +1,68 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}EPF | Panel administrativo{% endblock %}
+
+{% block content %}
+<div class="dashboard-page parent-dashboard role-dashboard staff-dashboard">
+    <section class="dashboard-hero parent-dashboard-hero">
+        <div class="dashboard-hero-content">
+            <span class="page-eyebrow">GESTIÓN INSTITUCIONAL</span>
+            <h1>{{ saludo }}, <span>{{ session.get('nombre_usuario', 'Personal administrativo') }}</span> <span class="hero-wave">👋</span></h1>
+            <p>Consulta el panorama general de la Escuela Enrique Pinto Fernández y accede a las herramientas institucionales habilitadas para tu perfil.</p>
+        </div>
+        <div class="dashboard-hero-decoration"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-decoration-icon"><i class="ri-building-4-line"></i></div></div>
+    </section>
+
+    <section class="dashboard-stats role-dashboard-stats">
+        <article class="stat-card stat-primary"><div class="stat-card-header"><div class="stat-icon"><i class="ri-graduation-cap-line"></i></div><span class="stat-trend">Matrícula</span></div><div class="stat-value">{{ total_estudiantes }}</div><div class="stat-label">Estudiantes activos</div></article>
+        <article class="stat-card stat-accent"><div class="stat-card-header"><div class="stat-icon"><i class="ri-presentation-line"></i></div><span class="stat-trend">Personal</span></div><div class="stat-value">{{ total_docentes }}</div><div class="stat-label">Docentes activos</div></article>
+        <article class="stat-card"><div class="stat-card-header"><div class="stat-icon"><i class="ri-community-line"></i></div><span class="stat-trend">Organización</span></div><div class="stat-value">{{ total_grupos }}</div><div class="stat-label">Grupos registrados</div></article>
+        <article class="stat-card"><div class="stat-card-header"><div class="stat-icon"><i class="ri-calendar-event-line"></i></div><span class="stat-trend">Agenda</span></div><div class="stat-value">{{ total_eventos_proximos }}</div><div class="stat-label">Próximos eventos</div></article>
+    </section>
+
+    <section class="dashboard-main-grid parent-dashboard-main-grid">
+        <article class="dashboard-panel">
+            <div class="panel-header"><div><span class="panel-eyebrow">PERFIL INSTITUCIONAL</span><h2>Mi espacio de trabajo</h2></div></div>
+            <div class="role-dashboard-intro"><strong>{{ cargo or 'Personal administrativo' }}</strong><span>Perfil de apoyo a la gestión institucional</span><span>Los accesos disponibles dependen de los permisos asignados a tu cuenta.</span></div>
+            <div class="parent-events-list" style="margin-top:16px">
+                <div class="parent-event-item"><div class="parent-event-info"><strong>Información estudiantil</strong><span>{{ total_estudiantes }} estudiantes activos registrados</span></div></div>
+                <div class="parent-event-item"><div class="parent-event-info"><strong>Organización académica</strong><span>{{ total_grupos }} grupos y secciones registrados</span></div></div>
+                <div class="parent-event-item"><div class="parent-event-info"><strong>Personal docente</strong><span>{{ total_docentes }} docentes activos registrados</span></div></div>
+            </div>
+        </article>
+
+        <article class="dashboard-panel quick-panel">
+            <div class="panel-header"><div><span class="panel-eyebrow">ACCESOS DISPONIBLES</span><h2>Herramientas institucionales</h2></div></div>
+            <div class="quick-actions parent-quick-actions">
+                {% if puede_ver_grupos %}<a href="{{ url_for('admin_grupos') }}" class="quick-action"><div class="quick-action-icon blue"><i class="ri-community-line"></i></div><div class="quick-action-content"><strong>Grupos y secciones</strong><span>Consultar organización académica</span></div><i class="ri-arrow-right-line quick-arrow"></i></a>{% endif %}
+                {% if puede_consultar_calendario %}<a href="{{ url_for('admin_calendario') }}" class="quick-action"><div class="quick-action-icon green"><i class="ri-calendar-event-line"></i></div><div class="quick-action-content"><strong>Calendario institucional</strong><span>Consultar eventos registrados</span></div><i class="ri-arrow-right-line quick-arrow"></i></a><a href="{{ url_for('calendario_escolar') }}" class="quick-action"><div class="quick-action-icon yellow"><i class="ri-calendar-line"></i></div><div class="quick-action-content"><strong>Calendario escolar</strong><span>Eventos institucionales</span></div><i class="ri-arrow-right-line quick-arrow"></i></a>{% endif %}
+                {% if not puede_ver_grupos and not puede_consultar_calendario %}<div class="parent-dashboard-empty compact"><i class="ri-lock-line"></i><strong>No hay accesos adicionales asignados</strong><p>Solicita al administrador revisar los permisos de tu perfil.</p></div>{% endif %}
+            </div>
+        </article>
+    </section>
+
+    <section class="dashboard-main-grid role-dashboard-lower-grid">
+        <article class="dashboard-panel">
+            <div class="panel-header"><div><span class="panel-eyebrow">AGENDA INSTITUCIONAL</span><h2>Próximos eventos</h2></div><a href="{{ url_for('admin_calendario') }}" class="parent-panel-link">Ver calendario <i class="ri-arrow-right-line"></i></a></div>
+            {% if eventos_proximos %}
+                <div class="parent-events-list">{% for evento in eventos_proximos %}<div class="parent-event-item"><div class="parent-event-date"><i class="ri-calendar-event-line"></i><span>{{ evento.fecha_texto }}</span></div><div class="parent-event-info"><strong>{{ evento.titulo }}</strong><span>{% if evento.alcance == 'institucional' %}Evento institucional{% elif evento.grupo %}Grupo {{ evento.grupo }}{% else %}Actividad escolar{% endif %}</span></div></div>{% endfor %}</div>
+            {% else %}
+                <div class="parent-dashboard-empty compact"><i class="ri-calendar-close-line"></i><strong>No hay eventos próximos</strong><p>Los eventos de la institución aparecerán aquí cuando estén registrados.</p></div>
+            {% endif %}
+        </article>
+        <article class="dashboard-panel">
+            <div class="panel-header"><div><span class="panel-eyebrow">GESTIÓN</span><h2>Alcance de tu perfil</h2></div></div>
+            <div class="parent-events-list">
+                <div class="parent-event-item"><div class="parent-event-info"><strong>Consulta de grupos</strong><span>{% if puede_ver_grupos %}Permiso disponible{% else %}No asignado a tu perfil{% endif %}</span></div></div>
+                <div class="parent-event-item"><div class="parent-event-info"><strong>Consulta de calendario</strong><span>{% if puede_consultar_calendario %}Permiso disponible{% else %}No asignado a tu perfil{% endif %}</span></div></div>
+                <div class="parent-event-item"><div class="parent-event-info"><strong>Reportes y usuarios</strong><span>La disponibilidad depende de las rutas y permisos habilitados para este perfil.</span></div></div>
+            </div>
+        </article>
+    </section>
+
+    <section class="dashboard-status-panel parent-dashboard-status {% if not db_connected %}role-dashboard-status-error{% endif %}">
+        <div class="status-information"><div class="status-icon"><i class="{% if db_connected %}ri-shield-check-line{% else %}ri-error-warning-line{% endif %}"></i></div><div><span class="panel-eyebrow">PANEL ADMINISTRATIVO</span><h2>{% if db_connected %}Información institucional disponible{% else %}No se pudo verificar la conexión{% endif %}</h2><p>{% if db_connected %}Los indicadores muestran información general de la base de datos institucional.{% else %}Algunas secciones pueden no mostrar información hasta recuperar la conexión con la base de datos.{% endif %}</p></div></div>
+        <div class="system-status"><span class="status-dot"></span><strong>{% if db_connected %}Conectado{% else %}Sin conexión{% endif %}</strong></div>
+    </section>
+</div>
+{% endblock %}

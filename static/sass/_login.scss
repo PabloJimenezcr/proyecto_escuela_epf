@@ -581,7 +581,7 @@
 
     &:hover {
         transform: translateY(-3px);
-
+        color: $white;
         box-shadow: 0 15px 30px rgba($primary-color, 0.25);
 
         i {

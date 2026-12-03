@@ -36,72 +36,124 @@
             <div class="sidebar-section">
                 <span class="sidebar-label">PRINCIPAL</span>
                 <nav class="sidebar-nav">
+
                     <a href="{{ url_for('dashboard') }}"
                         class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
-                        <i class="ri-dashboard-3-line"></i><span>Dashboard</span>
+                        <i class="ri-dashboard-3-line"></i>
+                        <span>Dashboard</span>
                     </a>
+
                     <a href="{{ url_for('users') }}"
                         class="sidebar-link {% if request.endpoint == 'users' %}active{% endif %}">
-                        <i class="ri-user-3-line"></i><span>Usuarios</span>
+                        <i class="ri-user-3-line"></i>
+                        <span>Usuarios</span>
                     </a>
+
                     <a href="{{ url_for('admin_roles') }}"
                         class="sidebar-link {% if request.endpoint == 'admin_roles' %}active{% endif %}">
-                        <i class="ri-shield-user-line"></i><span>Roles y permisos</span>
+                        <i class="ri-shield-user-line"></i>
+                        <span>Roles y permisos</span>
                     </a>
+
                     <a href="{{ url_for('admin_grupos') }}"
                         class="sidebar-link {% if request.endpoint in ['admin_grupos', 'admin_grupos_nuevo'] %}active{% endif %}">
-                        <i class="ri-group-line"></i><span>Grupos y secciones</span>
+                        <i class="ri-group-line"></i>
+                        <span>Grupos y secciones</span>
                     </a>
+
                 </nav>
             </div>
 
             <div class="sidebar-section">
                 <span class="sidebar-label">ACADÉMICO</span>
                 <nav class="sidebar-nav">
+
                     <a href="{{ url_for('admin_calendario') }}"
                         class="sidebar-link {% if request.endpoint == 'admin_calendario' %}active{% endif %}">
-                        <i class="ri-calendar-event-line"></i><span>Calendario</span>
+                        <i class="ri-calendar-event-line"></i>
+                        <span>Calendario</span>
                     </a>
+
                     <a href="{{ url_for('calendario_escolar') }}"
-                    class="sidebar-link {% if request.endpoint == 'calendario_escolar' %}active{% endif %}">
-                    <i class="ri-calendar-event-line"></i><span>Calendario escolar</span>
+                        class="sidebar-link {% if request.endpoint == 'calendario_escolar' %}active{% endif %}">
+                        <i class="ri-calendar-event-line"></i>
+                        <span>Calendario escolar</span>
                     </a>
+
                     {% if session.get('rol_usuario') in ['Docente', 'Administrador'] %}
                     <a href="{{ url_for('calendario_actividades') }}"
                         class="sidebar-link {% if request.endpoint == 'calendario_actividades' %}active{% endif %}">
-                        <i class="ri-calendar-todo-line"></i><span>Actividades</span>
+                        <i class="ri-calendar-todo-line"></i>
+                        <span>Actividades</span>
                     </a>
                     {% endif %}
+
                     {% if session.get('rol_usuario') == 'Estudiante' %}
-                     <a href="{{ url_for('estudiante_calendario') }}"
-                     class="sidebar-link {% if request.endpoint == 'estudiante_calendario' %}active{% endif %}">
-                     <i class="ri-calendar-check-line"></i><span>Eventos de mi grupo</span>
+                    <a href="{{ url_for('estudiante_calendario') }}"
+                        class="sidebar-link {% if request.endpoint == 'estudiante_calendario' %}active{% endif %}">
+                        <i class="ri-calendar-check-line"></i>
+                        <span>Eventos de mi grupo</span>
                     </a>
                     {% endif %}
 
                     {% if session.get('rol_usuario') == 'Padre de Familia' %}
                     <a href="{{ url_for('padre_calendario') }}"
                         class="sidebar-link {% if request.endpoint == 'padre_calendario' %}active{% endif %}">
-                        <i class="ri-calendar-check-line"></i><span>Eventos de mis hijos</span>
+                        <i class="ri-calendar-check-line"></i>
+                        <span>Eventos de mis hijos</span>
                     </a>
                     {% endif %}
-                    <a href="#" class="sidebar-link disabled-link">
-                        <i class="ri-megaphone-line"></i><span>Comunicados</span>
+
+                    <!-- comunicados por rol -->
+
+                    {% if session.get('rol_usuario') == 'Administrador' %}
+                    <a href="{{ url_for('admin_comunicados') }}"
+                        class="sidebar-link {% if request.endpoint == 'admin_comunicados' %}active{% endif %}">
+                        <i class="ri-megaphone-line"></i>
+                        <span>Comunicados</span>
                     </a>
+
+                    <a href="{{ url_for('admin_comunicados_historial') }}"
+                        class="sidebar-link {% if request.endpoint in ['admin_comunicados_historial', 'admin_comunicado_historial_detalle'] %}active{% endif %}">
+                        <i class="ri-history-line"></i>
+                        <span>Historial de enviados</span>
+                    </a>
+
+                    {% elif session.get('rol_usuario') == 'Docente' %}
+                    <a href="{{ url_for('docente_comunicados') }}"
+                        class="sidebar-link {% if request.endpoint == 'docente_comunicados' %}active{% endif %}">
+                        <i class="ri-megaphone-line"></i>
+                        <span>Comunicados</span>
+                    </a>
+
+                    {% elif session.get('rol_usuario') == 'Padre de Familia' %}
+                    <a href="{{ url_for('padre_comunicados') }}"
+                        class="sidebar-link {% if request.endpoint in ['padre_comunicados', 'padre_comunicado_ver'] %}active{% endif %}">
+                        <i class="ri-megaphone-line"></i>
+                        <span>Comunicados recibidos</span>
+                    </a>
+
+                    {% else %}
+                    <a href="#" class="sidebar-link disabled-link">
+                        <i class="ri-megaphone-line"></i>
+                        <span>Comunicados</span>
+                    </a>
+                    {% endif %}
+
                     {% if session.get('rol_usuario') == 'Docente' %}
                     <a href="{{ url_for('docente_calendario') }}"
                         class="sidebar-link {% if request.endpoint == 'docente_calendario' %}active{% endif %}">
-                        <i class="ri-calendar-check-line"></i><span>Eventos de mis grupos</span>
+                        <i class="ri-calendar-check-line"></i>
+                        <span>Eventos de mis grupos</span>
                     </a>
                     {% endif %}
-                    <!-- Rol Docente / Administrador -->
+
                     <a href="{{ url_for('admin_tareas') }}"
                         class="sidebar-link {% if request.endpoint == 'admin_tareas' %}active{% endif %}">
                         <i class="ri-book-open-line"></i>
                         <span>Tareas Académicas</span>
                     </a>
 
-                    <!-- Rol Padre de Familia -->
                     {% if session.get('rol_usuario') == 'Padre de Familia' %}
                     <a href="{{ url_for('padre_tareas') }}"
                         class="sidebar-link {% if request.endpoint == 'padre_tareas' %}active{% endif %}">
@@ -110,7 +162,6 @@
                     </a>
                     {% endif %}
 
-                    <!-- Rol Estudiante -->
                     {% if session.get('rol_usuario') == 'Estudiante' %}
                     <a href="{{ url_for('estudiante_tareas') }}"
                         class="sidebar-link {% if request.endpoint == 'estudiante_tareas' %}active{% endif %}">
@@ -137,6 +188,7 @@
                         <i class="ri-parent-line"></i>
                         <span>Historial de mis Hijos</span>
                     </a>
+
                     <a href="{{ url_for('padre_info_academica_hijos') }}"
                         class="sidebar-link {% if request.endpoint == 'padre_info_academica_hijos' %}active{% endif %}">
                         <i class="ri-graduation-cap-line"></i>
@@ -154,7 +206,8 @@
 
                     <a href="{{ url_for('admin_reportes') }}"
                         class="sidebar-link {% if request.endpoint in ['admin_reportes', 'admin_reportes_exportar'] %}active{% endif %}">
-                        <i class="ri-bar-chart-box-line"></i><span>Reportes</span>
+                        <i class="ri-bar-chart-box-line"></i>
+                        <span>Reportes</span>
                     </a>
 
                     {% if session.get('rol_usuario') == 'Administrador' %}
@@ -167,52 +220,65 @@
 
                     <a href="{{ url_for('admin_estudiantes_registro') }}"
                         class="sidebar-link {% if request.endpoint == 'admin_estudiantes_registro' %}active{% endif %}">
-                        <i class="ri-graduation-cap-line"></i><span>Registro de estudiantes</span>
+                        <i class="ri-graduation-cap-line"></i>
+                        <span>Registro de estudiantes</span>
                     </a>
+
                     <a href="{{ url_for('admin_estudiantes_grupo') }}"
                         class="sidebar-link {% if request.endpoint == 'admin_estudiantes_grupo' %}active{% endif %}">
-                        <i class="ri-team-line"></i><span>Estudiantes por grupo</span>
+                        <i class="ri-team-line"></i>
+                        <span>Estudiantes por grupo</span>
                     </a>
+
                     <a href="{{ url_for('admin_docentes') }}"
                         class="sidebar-link {% if request.endpoint == 'admin_docentes' %}active{% endif %}">
-                        <i class="ri-presentation-line"></i><span>Docentes</span>
+                        <i class="ri-presentation-line"></i>
+                        <span>Docentes</span>
                     </a>
+
                     <a href="{{ url_for('admin_vinculos') }}"
                         class="sidebar-link {% if request.endpoint == 'admin_vinculos' %}active{% endif %}">
-                        <i class="ri-parent-line"></i><span>Padres y estudiantes</span>
+                        <i class="ri-parent-line"></i>
+                        <span>Padres y estudiantes</span>
                     </a>
 
-                    <!-- Calificaciones: Docente / Administrador -->
                     <a href="{{ url_for('admin_calificaciones') }}"
                         class="sidebar-link {% if request.endpoint == 'admin_calificaciones' %}active{% endif %}">
-                        <i class="ri-medal-line"></i><span>Calificaciones</span>
-                    </a>
-                    <a href="{{ url_for('admin_calificaciones_periodo') }}"
-                        class="sidebar-link {% if request.endpoint == 'admin_calificaciones_periodo' %}active{% endif %}">
-                        <i class="ri-table-line"></i><span>Notas por período</span>
-                    </a>
-                    <a href="{{ url_for('admin_calificaciones_historial') }}"
-                        class="sidebar-link {% if request.endpoint == 'admin_calificaciones_historial' %}active{% endif %}">
-                        <i class="ri-history-line"></i><span>Historial de notas</span>
-                    </a>
-                    <a href="{{ url_for('admin_calificaciones_reporte') }}"
-                        class="sidebar-link {% if request.endpoint in ['admin_calificaciones_reporte', 'admin_calificaciones_reporte_exportar'] %}active{% endif %}">
-                        <i class="ri-file-chart-line"></i><span>Reporte de notas</span>
+                        <i class="ri-medal-line"></i>
+                        <span>Calificaciones</span>
                     </a>
 
-                    <!-- Calificaciones: Padre de Familia -->
+                    <a href="{{ url_for('admin_calificaciones_periodo') }}"
+                        class="sidebar-link {% if request.endpoint == 'admin_calificaciones_periodo' %}active{% endif %}">
+                        <i class="ri-table-line"></i>
+                        <span>Notas por período</span>
+                    </a>
+
+                    <a href="{{ url_for('admin_calificaciones_historial') }}"
+                        class="sidebar-link {% if request.endpoint == 'admin_calificaciones_historial' %}active{% endif %}">
+                        <i class="ri-history-line"></i>
+                        <span>Historial de notas</span>
+                    </a>
+
+                    <a href="{{ url_for('admin_calificaciones_reporte') }}"
+                        class="sidebar-link {% if request.endpoint in ['admin_calificaciones_reporte', 'admin_calificaciones_reporte_exportar'] %}active{% endif %}">
+                        <i class="ri-file-chart-line"></i>
+                        <span>Reporte de notas</span>
+                    </a>
+
                     {% if session.get('rol_usuario') == 'Padre de Familia' %}
                     <a href="{{ url_for('padre_calificaciones') }}"
                         class="sidebar-link {% if request.endpoint == 'padre_calificaciones' %}active{% endif %}">
-                        <i class="ri-parent-line"></i><span>Notas de mis Hijos</span>
+                        <i class="ri-parent-line"></i>
+                        <span>Notas de mis Hijos</span>
                     </a>
                     {% endif %}
 
-                    <!-- Calificaciones: Estudiante -->
                     {% if session.get('rol_usuario') == 'Estudiante' %}
                     <a href="{{ url_for('estudiante_calificaciones') }}"
                         class="sidebar-link {% if request.endpoint == 'estudiante_calificaciones' %}active{% endif %}">
-                        <i class="ri-medal-line"></i><span>Mis Calificaciones</span>
+                        <i class="ri-medal-line"></i>
+                        <span>Mis Calificaciones</span>
                     </a>
                     {% endif %}
 
@@ -221,7 +287,8 @@
 
             <div class="sidebar-footer">
                 <a href="{{ url_for('logout') }}" class="logout-link">
-                    <i class="ri-logout-box-r-line"></i><span>Cerrar sesión</span>
+                    <i class="ri-logout-box-r-line"></i>
+                    <span>Cerrar sesión</span>
                 </a>
             </div>
         </aside>
@@ -231,13 +298,18 @@
                 <button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Abrir menú">
                     <i class="ri-menu-line"></i>
                 </button>
+
                 <div class="topbar-spacer"></div>
+
                 <div class="topbar-user">
                     <div class="topbar-user-info">
                         <span>{{ session.get('rol_usuario', 'Usuario') }}</span>
                         <strong>{{ session.get('nombre_usuario', 'Usuario') }}</strong>
                     </div>
-                    <div class="user-avatar">{{ session.get('nombre_usuario', 'U')[0]|upper }}</div>
+
+                    <div class="user-avatar">
+                        {{ session.get('nombre_usuario', 'U')[0]|upper }}
+                    </div>
                 </div>
             </header>
 

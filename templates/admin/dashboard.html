@@ -1,442 +1,307 @@
 {% extends "admin/layout.html" %}
 
-{% block title %}
-EPF | Dashboard
-{% endblock %}
-
+{% block title %}EPF | Dashboard{% endblock %}
 
 {% block content %}
-
+{% if rol_usuario == 'Administrador' %}
 <div class="dashboard-page">
 
-    <!-- ================================================= -->
-    <!-- HERO -->
-    <!-- ================================================= -->
-
     <section class="dashboard-hero">
-
         <div class="dashboard-hero-content">
-
-            <span class="page-eyebrow">
-                PANEL ADMINISTRATIVO
-            </span>
+            <span class="page-eyebrow">PANEL ADMINISTRATIVO</span>
 
             <h1>
-                Buenos días,
+                {{ saludo }},
                 <span>{{ session.get('nombre_usuario', 'Administrador') }}</span>
                 <span class="hero-wave">👋</span>
             </h1>
 
             <p>
-                Desde aquí puedes supervisar y gestionar
-                los principales procesos de la Escuela
-                Enrique Pinto Fernández.
+                Supervisa la actividad académica y administrativa de la
+                Escuela Enrique Pinto Fernández desde un solo lugar.
             </p>
 
+            <div class="dashboard-hero-meta">
+                <i class="ri-calendar-line"></i>
+                Resumen actualizado el
+                {{ fecha_actualizacion.strftime('%d/%m/%Y a las %H:%M') }}
+            </div>
         </div>
 
-
         <div class="dashboard-hero-decoration">
-
             <div class="hero-orbit orbit-one"></div>
             <div class="hero-orbit orbit-two"></div>
-
             <div class="hero-decoration-icon">
                 <i class="ri-school-line"></i>
             </div>
+        </div>
+    </section>
 
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            <div class="dashboard-flash-list">
+                {% for categoria, mensaje in mensajes %}
+                    <div class="dashboard-flash {% if categoria == 'success' %}success{% else %}danger{% endif %}">
+                        {{ mensaje }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <section class="dashboard-section">
+        <div class="dashboard-section-heading">
+            <div>
+                <span class="panel-eyebrow">RESUMEN GENERAL</span>
+                <h2>Indicadores de la institución</h2>
+            </div>
+            <span class="dashboard-section-note">Datos registrados en el sistema</span>
         </div>
 
+        <div class="dashboard-stats">
+            <article class="stat-card stat-primary">
+                <div class="stat-card-header">
+                    <div class="stat-icon">
+                        <i class="ri-user-line"></i>
+                    </div>
+                    <span class="stat-trend">Sistema</span>
+                </div>
+                <div class="stat-value">{{ total_usuarios }}</div>
+                <div class="stat-label">Usuarios registrados</div>
+            </article>
+
+            <article class="stat-card stat-accent">
+                <div class="stat-card-header">
+                    <div class="stat-icon">
+                        <i class="ri-graduation-cap-line"></i>
+                    </div>
+                    <span class="stat-trend">Activos</span>
+                </div>
+                <div class="stat-value">{{ total_estudiantes }}</div>
+                <div class="stat-label">Estudiantes activos</div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon">
+                        <i class="ri-presentation-line"></i>
+                    </div>
+                    <span class="stat-trend">Académico</span>
+                </div>
+                <div class="stat-value">{{ total_docentes }}</div>
+                <div class="stat-label">Docentes activos</div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon">
+                        <i class="ri-parent-line"></i>
+                    </div>
+                    <span class="stat-trend">Familias</span>
+                </div>
+                <div class="stat-value">{{ total_padres }}</div>
+                <div class="stat-label">Padres de familia activos</div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon">
+                        <i class="ri-group-line"></i>
+                    </div>
+                    <span class="stat-trend">Organización</span>
+                </div>
+                <div class="stat-value">{{ total_grupos }}</div>
+                <div class="stat-label">Grupos académicos</div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon">
+                        <i class="ri-megaphone-line"></i>
+                    </div>
+                    <span class="stat-trend">Comunicación</span>
+                </div>
+                <div class="stat-value">{{ total_comunicados }}</div>
+                <div class="stat-label">Comunicados enviados</div>
+            </article>
+        </div>
     </section>
-
-
-    <!-- ================================================= -->
-    <!-- STATS -->
-    <!-- ================================================= -->
-
-    <section class="dashboard-stats">
-
-        <article class="stat-card stat-primary">
-
-            <div class="stat-card-header">
-
-                <div class="stat-icon">
-                    <i class="ri-user-line"></i>
-                </div>
-
-                <span class="stat-trend positive">
-                    <i class="ri-arrow-up-line"></i>
-                    Sistema
-                </span>
-
-            </div>
-
-            <div class="stat-value">
-                {{ total_usuarios }}
-            </div>
-
-            <div class="stat-label">
-                Usuarios registrados
-            </div>
-
-        </article>
-
-
-        <article class="stat-card stat-accent">
-
-            <div class="stat-card-header">
-
-                <div class="stat-icon">
-                    <i class="ri-graduation-cap-line"></i>
-                </div>
-
-                <span class="stat-trend">
-                    Activos
-                </span>
-
-            </div>
-
-            <div class="stat-value">
-                {{ total_estudiantes }}
-            </div>
-
-            <div class="stat-label">
-                Estudiantes
-            </div>
-
-        </article>
-
-
-        <article class="stat-card">
-
-            <div class="stat-card-header">
-
-                <div class="stat-icon">
-                    <i class="ri-presentation-line"></i>
-                </div>
-
-                <span class="stat-trend">
-                    Académico
-                </span>
-
-            </div>
-
-            <div class="stat-value">
-                {{ total_docentes }}
-            </div>
-
-            <div class="stat-label">
-                Docentes
-            </div>
-
-        </article>
-
-
-        <article class="stat-card">
-
-            <div class="stat-card-header">
-
-                <div class="stat-icon">
-                    <i class="ri-group-line"></i>
-                </div>
-
-                <span class="stat-trend">
-                    Organización
-                </span>
-
-            </div>
-
-            <div class="stat-value">
-                {{ total_grupos }}
-            </div>
-
-            <div class="stat-label">
-                Grupos registrados
-            </div>
-
-        </article>
-
-    </section>
-
-
-    <!-- ================================================= -->
-    <!-- MAIN GRID -->
-    <!-- ================================================= -->
 
     <section class="dashboard-main-grid">
-
-
-        <!-- ACTIVIDAD -->
-
         <article class="dashboard-panel activity-panel">
-
             <div class="panel-header">
-
                 <div>
-                    <span class="panel-eyebrow">
-                        ACTIVIDAD
-                    </span>
-
-                    <h2>
-                        Actividad reciente
-                    </h2>
+                    <span class="panel-eyebrow">MOVIMIENTOS DEL SISTEMA</span>
+                    <h2>Actividad reciente</h2>
                 </div>
-
-                <button type="button" class="panel-more-button" aria-label="Más opciones">
-                    <i class="ri-more-2-fill"></i>
-                </button>
-
+                <span class="activity-count">{{ actividades|length }} actividades</span>
             </div>
 
+            {% if actividades %}
+                <div class="activity-list">
+                    {% for actividad in actividades %}
+                        <a href="{{ actividad.url }}" class="activity-item activity-item-link">
+                            <div class="activity-icon {{ actividad.color }}">
+                                <i class="{{ actividad.icono }}"></i>
+                            </div>
 
-            <div class="activity-list">
+                            <div class="activity-content">
+                                <strong>{{ actividad.titulo }}</strong>
+                                <span>{{ actividad.descripcion }}</span>
+                            </div>
 
-                <div class="activity-item">
-
-                    <div class="activity-icon blue">
-                        <i class="ri-user-add-line"></i>
-                    </div>
-
-                    <div class="activity-content">
-
-                        <strong>
-                            Gestión de usuarios
-                        </strong>
-
-                        <span>
-                            El sistema está preparado para administrar
-                            perfiles y accesos.
-                        </span>
-
-                    </div>
-
-                    <span class="activity-time">
-                        Sistema
-                    </span>
-
+                            <span class="activity-time">
+                                {{ actividad.fecha.strftime('%d/%m/%Y %H:%M') }}
+                            </span>
+                        </a>
+                    {% endfor %}
                 </div>
-
-
-                <div class="activity-item">
-
-                    <div class="activity-icon yellow">
-                        <i class="ri-shield-user-line"></i>
-                    </div>
-
-                    <div class="activity-content">
-
-                        <strong>
-                            Roles
-                        </strong>
-
-                        <span>
-                            Administra los niveles de acceso de la plataforma.
-                        </span>
-
-                    </div>
-
-                    <span class="activity-time">
-                        EPF-01-04
-                    </span>
-
+            {% else %}
+                <div class="activity-empty">
+                    <i class="ri-inbox-line"></i>
+                    <strong>No hay actividad reciente</strong>
+                    <span>Los movimientos del sistema aparecerán aquí cuando se registren.</span>
                 </div>
-
-
-                <div class="activity-item">
-
-                    <div class="activity-icon green">
-                        <i class="ri-group-line"></i>
-                    </div>
-
-                    <div class="activity-content">
-
-                        <strong>
-                            Grupos y secciones
-                        </strong>
-
-                        <span>
-                            Próximamente podrás organizar los grupos académicos.
-                        </span>
-
-                    </div>
-
-                    <span class="activity-time">
-                        Próximo
-                    </span>
-
-                </div>
-
-            </div>
-
+            {% endif %}
         </article>
-
-
-        <!-- ACCIONES -->
 
         <article class="dashboard-panel quick-panel">
-
             <div class="panel-header">
-
                 <div>
-
-                    <span class="panel-eyebrow">
-                        ACCIONES RÁPIDAS
-                    </span>
-
-                    <h2>
-                        Gestión
-                    </h2>
-
+                    <span class="panel-eyebrow">ACCESO DIRECTO</span>
+                    <h2>Acciones rápidas</h2>
                 </div>
-
             </div>
-
 
             <div class="quick-actions">
-
-
-                <a href="{{ url_for('admin_roles') }}" class="quick-action">
-
-                    <div class="quick-action-icon purple">
-                        <i class="ri-shield-user-line"></i>
-                    </div>
-
-                    <div class="quick-action-content">
-
-                        <strong>
-                            Gestionar roles
-                        </strong>
-
-                        <span>
-                            Niveles de acceso
-                        </span>
-
-                    </div>
-
-                    <i class="ri-arrow-right-line quick-arrow"></i>
-
-                </a>
-
-
-                <a href="#" class="quick-action disabled">
-
+                <a href="{{ url_for('admin_estudiantes_registro') }}" class="quick-action">
                     <div class="quick-action-icon blue">
-                        <i class="ri-user-settings-line"></i>
+                        <i class="ri-user-add-line"></i>
                     </div>
-
                     <div class="quick-action-content">
-
-                        <strong>
-                            Usuarios
-                        </strong>
-
-                        <span>
-                            Próximamente
-                        </span>
-
+                        <strong>Registrar estudiante</strong>
+                        <span>Agregar matrícula</span>
                     </div>
-
-                    <i class="ri-lock-line quick-arrow"></i>
-
+                    <i class="ri-arrow-right-line quick-arrow"></i>
                 </a>
 
-
-                <a href="#" class="quick-action disabled">
-
+                <a href="{{ url_for('admin_comunicados') }}" class="quick-action">
                     <div class="quick-action-icon yellow">
+                        <i class="ri-megaphone-line"></i>
+                    </div>
+                    <div class="quick-action-content">
+                        <strong>Crear comunicado</strong>
+                        <span>Informar a las familias</span>
+                    </div>
+                    <i class="ri-arrow-right-line quick-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('admin_asistencia') }}" class="quick-action">
+                    <div class="quick-action-icon green">
+                        <i class="ri-calendar-check-line"></i>
+                    </div>
+                    <div class="quick-action-content">
+                        <strong>Registrar asistencia</strong>
+                        <span>Control diario de grupos</span>
+                    </div>
+                    <i class="ri-arrow-right-line quick-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('admin_grupos') }}" class="quick-action">
+                    <div class="quick-action-icon purple">
                         <i class="ri-group-line"></i>
                     </div>
-
                     <div class="quick-action-content">
-
-                        <strong>
-                            Grupos
-                        </strong>
-
-                        <span>
-                            Próximamente
-                        </span>
-
+                        <strong>Gestionar grupos</strong>
+                        <span>Organización académica</span>
                     </div>
-
-                    <i class="ri-lock-line quick-arrow"></i>
-
+                    <i class="ri-arrow-right-line quick-arrow"></i>
                 </a>
 
+                <a href="{{ url_for('admin_reportes') }}" class="quick-action">
+                    <div class="quick-action-icon blue">
+                        <i class="ri-file-chart-line"></i>
+                    </div>
+                    <div class="quick-action-content">
+                        <strong>Consultar reportes</strong>
+                        <span>Información institucional</span>
+                    </div>
+                    <i class="ri-arrow-right-line quick-arrow"></i>
+                </a>
 
-                <a href="#" class="quick-action disabled">
-
+                <a href="{{ url_for('admin_comunicados_historial') }}" class="quick-action">
                     <div class="quick-action-icon green">
-                        <i class="ri-bar-chart-box-line"></i>
+                        <i class="ri-history-line"></i>
                     </div>
-
                     <div class="quick-action-content">
-
-                        <strong>
-                            Reportes
-                        </strong>
-
-                        <span>
-                            Próximamente
-                        </span>
-
+                        <strong>Historial de comunicados</strong>
+                        <span>Revisar envíos y lecturas</span>
                     </div>
-
-                    <i class="ri-lock-line quick-arrow"></i>
-
+                    <i class="ri-arrow-right-line quick-arrow"></i>
                 </a>
-
             </div>
-
         </article>
-
     </section>
 
-
-    <!-- ================================================= -->
-    <!-- STATUS -->
-    <!-- ================================================= -->
-
-    <section class="dashboard-status-panel">
-
+    <section class="dashboard-status-panel {% if db_connected %}is-success{% else %}is-error{% endif %}">
         <div class="status-information">
-
             <div class="status-icon">
-                <i class="ri-checkbox-circle-line"></i>
+                {% if db_connected %}
+                    <i class="ri-checkbox-circle-line"></i>
+                {% else %}
+                    <i class="ri-error-warning-line"></i>
+                {% endif %}
             </div>
 
             <div>
-
-                <span class="panel-eyebrow">
-                    ESTADO DEL SISTEMA
-                </span>
-
+                <span class="panel-eyebrow">ESTADO DEL SISTEMA</span>
                 <h2>
-                    Plataforma operativa
+                    {% if db_connected %}
+                        Plataforma conectada
+                    {% else %}
+                        Conexión no disponible
+                    {% endif %}
                 </h2>
-
                 <p>
-                    La conexión con el sistema y la base de datos
-                    se encuentra disponible.
+                    {% if db_connected %}
+                        La conexión con la base de datos está disponible.
+                    {% else %}
+                        No fue posible comprobar la conexión con MySQL. Revisa el servicio y la configuración.
+                    {% endif %}
                 </p>
-
             </div>
-
         </div>
 
-
-        <div class="system-status">
-
+        <div class="system-status {% if not db_connected %}is-error{% endif %}">
             <span class="status-dot"></span>
-
-            <strong>
-                Operativo
-            </strong>
-
+            <strong>{% if db_connected %}Operativo{% else %}Sin conexión{% endif %}</strong>
         </div>
-
     </section>
 
 </div>
-
+{% else %}
+<div class="dashboard-page">
+    <section class="dashboard-hero">
+        <div class="dashboard-hero-content">
+            <span class="page-eyebrow">ESCUELA EPF</span>
+            <h1>
+                Bienvenido,
+                <span>{{ session.get('nombre_usuario', nombre or 'Usuario') }}</span>
+                <span class="hero-wave">👋</span>
+            </h1>
+            <p>
+                Accede a tus herramientas y módulos desde el menú lateral.
+                Este panel se personalizará según tu perfil.
+            </p>
+        </div>
+        <div class="dashboard-hero-decoration">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-decoration-icon">
+                <i class="ri-school-line"></i>
+            </div>
+        </div>
+    </section>
+</div>
+{% endif %}
 {% endblock %}

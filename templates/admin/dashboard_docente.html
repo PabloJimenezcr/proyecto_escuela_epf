@@ -1,0 +1,107 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}EPF | Espacio docente{% endblock %}
+
+{% block content %}
+<div class="dashboard-page parent-dashboard role-dashboard teacher-dashboard">
+    <section class="dashboard-hero parent-dashboard-hero">
+        <div class="dashboard-hero-content">
+            <span class="page-eyebrow">ESPACIO DOCENTE</span>
+            <h1>{{ saludo }}, <span>{{ session.get('nombre_usuario', 'Docente') }}</span> <span class="hero-wave">👋</span></h1>
+            <p>Organiza tus grupos, da seguimiento a las tareas y mantente al tanto de la actividad escolar de la Escuela Enrique Pinto Fernández.</p>
+        </div>
+        <div class="dashboard-hero-decoration">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-decoration-icon"><i class="ri-presentation-line"></i></div>
+        </div>
+    </section>
+
+    <section class="dashboard-stats role-dashboard-stats">
+        <article class="stat-card stat-primary">
+            <div class="stat-card-header"><div class="stat-icon"><i class="ri-group-line"></i></div><span class="stat-trend">Asignación</span></div>
+            <div class="stat-value">{{ total_grupos }}</div><div class="stat-label">Grupos asignados</div>
+        </article>
+        <article class="stat-card stat-accent">
+            <div class="stat-card-header"><div class="stat-icon"><i class="ri-graduation-cap-line"></i></div><span class="stat-trend">Estudiantes</span></div>
+            <div class="stat-value">{{ total_estudiantes_docente }}</div><div class="stat-label">Estudiantes en mis grupos</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-header"><div class="stat-icon"><i class="ri-book-open-line"></i></div><span class="stat-trend">Seguimiento</span></div>
+            <div class="stat-value">{{ total_tareas_vigentes }}</div><div class="stat-label">Tareas vigentes</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-card-header"><div class="stat-icon"><i class="ri-calendar-event-line"></i></div><span class="stat-trend">Agenda</span></div>
+            <div class="stat-value">{{ total_eventos_proximos }}</div><div class="stat-label">Próximos eventos</div>
+        </article>
+    </section>
+
+    <section class="dashboard-main-grid parent-dashboard-main-grid">
+        <article class="dashboard-panel">
+            <div class="panel-header">
+                <div><span class="panel-eyebrow">MI ACTIVIDAD ACADÉMICA</span><h2>Mis grupos</h2></div>
+                {% if grupos_docente %}<a href="{{ url_for('docente_calendario') }}" class="parent-panel-link">Ver agenda <i class="ri-arrow-right-line"></i></a>{% endif %}
+            </div>
+            {% if grupos_docente %}
+                <div class="parent-children-list">
+                    {% for grupo in grupos_docente %}
+                    <div class="parent-child-card role-dashboard-group-card">
+                        <div class="parent-child-avatar"><i class="ri-community-line"></i></div>
+                        <div class="parent-child-info">
+                            <strong>Grupo {{ grupo.nombre }}</strong>
+                            <span>{{ grupo.total_estudiantes }} estudiantes</span>
+                            <small>{{ grupo.materias or 'Docente guía' }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="parent-dashboard-empty"><i class="ri-group-line"></i><strong>No hay grupos asignados</strong><p>Cuando se asigne un grupo o una materia a tu perfil, aparecerá aquí.</p></div>
+            {% endif %}
+        </article>
+
+        <article class="dashboard-panel quick-panel">
+            <div class="panel-header"><div><span class="panel-eyebrow">ACCESOS DIRECTOS</span><h2>Herramientas docentes</h2></div></div>
+            <div class="quick-actions parent-quick-actions">
+                <a href="{{ url_for('admin_asistencia') }}" class="quick-action"><div class="quick-action-icon green"><i class="ri-calendar-check-line"></i></div><div class="quick-action-content"><strong>Registrar asistencia</strong><span>Control diario de los grupos</span></div><i class="ri-arrow-right-line quick-arrow"></i></a>
+                <a href="{{ url_for('admin_tareas') }}" class="quick-action"><div class="quick-action-icon blue"><i class="ri-book-open-line"></i></div><div class="quick-action-content"><strong>Tareas académicas</strong><span>Publicar y administrar tareas</span></div><i class="ri-arrow-right-line quick-arrow"></i></a>
+                <a href="{{ url_for('docente_comunicados') }}" class="quick-action"><div class="quick-action-icon purple"><i class="ri-megaphone-line"></i></div><div class="quick-action-content"><strong>Comunicados</strong><span>{{ total_comunicados_enviados }} enviados</span></div><i class="ri-arrow-right-line quick-arrow"></i></a>
+                <a href="{{ url_for('docente_calendario') }}" class="quick-action"><div class="quick-action-icon yellow"><i class="ri-calendar-event-line"></i></div><div class="quick-action-content"><strong>Eventos de mis grupos</strong><span>Consultar agenda</span></div><i class="ri-arrow-right-line quick-arrow"></i></a>
+                <a href="{{ url_for('calendario_actividades') }}" class="quick-action"><div class="quick-action-icon blue"><i class="ri-calendar-todo-line"></i></div><div class="quick-action-content"><strong>Actividades escolares</strong><span>Fechas y actividades</span></div><i class="ri-arrow-right-line quick-arrow"></i></a>
+            </div>
+        </article>
+    </section>
+
+    <section class="dashboard-main-grid role-dashboard-lower-grid">
+        <article class="dashboard-panel">
+            <div class="panel-header"><div><span class="panel-eyebrow">SEGUIMIENTO ACADÉMICO</span><h2>Próximas entregas</h2></div><a href="{{ url_for('admin_tareas') }}" class="parent-panel-link">Ver tareas <i class="ri-arrow-right-line"></i></a></div>
+            {% if tareas_proximas %}
+                <div class="parent-events-list">
+                    {% for tarea in tareas_proximas %}
+                    <div class="parent-event-item"><div class="parent-event-date"><i class="ri-calendar-event-line"></i><span>Vence {{ tarea.fecha_texto }}</span></div><div class="parent-event-info"><strong>{{ tarea.titulo }}</strong><span>{{ tarea.nombre_materia }} · Grupo {{ tarea.nombre_grupo }}</span></div></div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="parent-dashboard-empty compact"><i class="ri-book-open-line"></i><strong>No hay tareas vigentes</strong><p>Las tareas con fecha de entrega pendiente aparecerán aquí.</p></div>
+            {% endif %}
+        </article>
+        <article class="dashboard-panel">
+            <div class="panel-header"><div><span class="panel-eyebrow">AGENDA ESCOLAR</span><h2>Próximos eventos</h2></div><a href="{{ url_for('docente_calendario') }}" class="parent-panel-link">Ver calendario <i class="ri-arrow-right-line"></i></a></div>
+            {% if eventos_proximos %}
+                <div class="parent-events-list">
+                    {% for evento in eventos_proximos %}
+                    <div class="parent-event-item"><div class="parent-event-date"><i class="ri-calendar-event-line"></i><span>{{ evento.fecha_texto }}</span></div><div class="parent-event-info"><strong>{{ evento.titulo }}</strong><span>{% if evento.alcance == 'institucional' %}Evento institucional{% elif evento.grupo %}Grupo {{ evento.grupo }}{% else %}Actividad escolar{% endif %}</span></div></div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="parent-dashboard-empty compact"><i class="ri-calendar-close-line"></i><strong>No hay eventos próximos</strong><p>Los eventos institucionales y de tus grupos aparecerán aquí.</p></div>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="dashboard-status-panel parent-dashboard-status {% if not db_connected %}role-dashboard-status-error{% endif %}">
+        <div class="status-information"><div class="status-icon"><i class="{% if db_connected %}ri-shield-check-line{% else %}ri-error-warning-line{% endif %}"></i></div><div><span class="panel-eyebrow">ESPACIO DOCENTE</span><h2>{% if db_connected %}Información docente disponible{% else %}No se pudo verificar la conexión{% endif %}</h2><p>{% if db_connected %}Los indicadores corresponden a los grupos y actividades asociadas a tu perfil docente.{% else %}Algunas secciones pueden no mostrar información hasta recuperar la conexión con la base de datos.{% endif %}</p></div></div>
+        <div class="system-status"><span class="status-dot"></span><strong>{% if db_connected %}Conectado{% else %}Sin conexión{% endif %}</strong></div>
+    </section>
+</div>
+{% endblock %}

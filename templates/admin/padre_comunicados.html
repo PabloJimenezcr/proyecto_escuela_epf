@@ -1,0 +1,406 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Comunicados recibidos | Escuela EPF{% endblock %}
+
+{% block styles %}
+<style>
+.padre-comunicados-page {
+    padding-bottom: 35px;
+    color: #17202a;
+    font-family: "DM Sans", sans-serif;
+}
+
+.padre-comunicados-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.padre-comunicados-icon {
+    display: flex;
+    width: 55px;
+    height: 55px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: #eaf2f8;
+    color: #20639b;
+    font-size: 1.65rem;
+}
+
+.padre-comunicados-kicker {
+    color: #20639b;
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.padre-comunicados-heading h1 {
+    margin: 4px 0;
+    color: #173f5f;
+    font-family: "Montserrat", sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 800;
+}
+
+.padre-comunicados-heading p {
+    margin: 0;
+    color: #667085;
+    font-size: .88rem;
+}
+
+.padre-comunicados-alert {
+    margin-bottom: 16px;
+    padding: 12px 15px;
+    border: 1px solid #f1c4c4;
+    border-radius: 10px;
+    background: #fff1f1;
+    color: #b42318;
+    font-size: .85rem;
+}
+
+.padre-comunicados-alert-success {
+    border-color: #b7e4ce;
+    background: #edf9f2;
+    color: #167347;
+}
+
+.padre-comunicados-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 15px 18px;
+    border: 1px solid #e4e7ec;
+    border-radius: 13px;
+    background: #fff;
+}
+
+.padre-comunicados-summary strong {
+    color: #173f5f;
+    font-size: .9rem;
+}
+
+.padre-comunicados-summary span {
+    color: #667085;
+    font-size: .8rem;
+}
+
+.padre-comunicados-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, .85fr) minmax(0, 1.35fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.padre-comunicados-panel {
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid #e4e7ec;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(23, 63, 95, .045);
+}
+
+.padre-comunicados-panel h2 {
+    margin: 0;
+    color: #173f5f;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.padre-comunicados-description {
+    margin: 7px 0 17px;
+    color: #667085;
+    font-size: .82rem;
+}
+
+.padre-comunicados-list {
+    display: grid;
+    gap: 10px;
+}
+
+.padre-comunicado-item {
+    display: block;
+    padding: 14px;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.padre-comunicado-item:hover {
+    border-color: #9bbbd5;
+    background: #f8fbfe;
+    color: inherit;
+}
+
+.padre-comunicado-item.active {
+    border-color: #20639b;
+    background: #f1f7fc;
+    box-shadow: inset 3px 0 #20639b;
+}
+
+.padre-comunicado-item.unread {
+    border-left: 3px solid #20639b;
+}
+
+.padre-comunicado-item-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.padre-comunicado-item strong {
+    color: #173f5f;
+    font-size: .87rem;
+    line-height: 1.4;
+}
+
+.padre-comunicado-item small {
+    display: block;
+    margin-top: 7px;
+    color: #667085;
+    font-size: .73rem;
+}
+
+.padre-comunicado-badge {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #eaf2ff;
+    color: #2458a6;
+    font-size: .65rem;
+    font-weight: 800;
+}
+
+.padre-comunicado-badge.read {
+    background: #f2f4f7;
+    color: #667085;
+}
+
+.padre-comunicado-detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 15px 0 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #eef2f6;
+    color: #667085;
+    font-size: .78rem;
+}
+
+.padre-comunicado-detail-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.padre-comunicado-content {
+    color: #344054;
+    font-size: .9rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.padre-comunicado-scope {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 18px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #f1f7fc;
+    color: #24527a;
+    font-size: .73rem;
+    font-weight: 700;
+}
+
+.padre-comunicados-empty {
+    padding: 32px 16px;
+    color: #667085;
+    text-align: center;
+}
+
+.padre-comunicados-empty i {
+    display: block;
+    margin-bottom: 10px;
+    color: #98a2b3;
+    font-size: 2rem;
+}
+
+.padre-comunicados-empty strong {
+    display: block;
+    color: #173f5f;
+    font-size: .9rem;
+}
+
+.padre-comunicados-empty p {
+    margin: 7px 0 0;
+    font-size: .8rem;
+}
+
+.padre-comunicados-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 14px;
+    color: #20639b;
+    font-size: .8rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.padre-comunicados-back:hover {
+    color: #173f5f;
+}
+
+@media (max-width: 850px) {
+    .padre-comunicados-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .padre-comunicados-panel {
+        padding: 16px;
+    }
+
+    .padre-comunicados-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="padre-comunicados-page">
+
+    <header class="padre-comunicados-heading">
+        <div class="padre-comunicados-icon">
+            <i class="ri-mail-open-line"></i>
+        </div>
+
+        <div>
+            <span class="padre-comunicados-kicker">EPF-09-03</span>
+            <h1>Comunicados recibidos</h1>
+            <p>Consulte los avisos y mensajes enviados por la institución y los docentes.</p>
+        </div>
+    </header>
+
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+        <div class="padre-comunicados-alert {% if categoria == 'success' %}padre-comunicados-alert-success{% endif %}">
+            {{ mensaje }}
+        </div>
+    {% endfor %}
+
+    <div class="padre-comunicados-summary">
+        <div>
+            <strong>Mi bandeja de comunicados</strong>
+            <span> · {{ comunicados|length }} mensaje(s) recibido(s)</span>
+        </div>
+        <span>{{ comunicados|selectattr('leido', 'equalto', 0)|list|length }} sin leer</span>
+    </div>
+
+    <div class="padre-comunicados-layout">
+
+        <section class="padre-comunicados-panel">
+            <h2>Bandeja de entrada</h2>
+            <p class="padre-comunicados-description">
+                Seleccione un comunicado para consultar su contenido.
+            </p>
+
+            {% if comunicados %}
+                <div class="padre-comunicados-list">
+                    {% for item in comunicados %}
+                        <a
+                            class="padre-comunicado-item {% if not item.leido %}unread{% endif %} {% if comunicado and comunicado.id_comunicado == item.id_comunicado %}active{% endif %}"
+                            href="{{ url_for('padre_comunicado_ver', id_comunicado=item.id_comunicado) }}"
+                        >
+                            <div class="padre-comunicado-item-top">
+                                <strong>{{ item.titulo }}</strong>
+
+                                {% if item.leido %}
+                                    <span class="padre-comunicado-badge read">Leído</span>
+                                {% else %}
+                                    <span class="padre-comunicado-badge">Nuevo</span>
+                                {% endif %}
+                            </div>
+
+                            <small>
+                                {{ item.emisor }} ·
+                                {% if item.fecha_envio %}
+                                    {{ item.fecha_envio.strftime('%d/%m/%Y %H:%M') }}
+                                {% endif %}
+                            </small>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="padre-comunicados-empty">
+                    <i class="ri-inbox-line"></i>
+                    <strong>No hay comunicados recibidos</strong>
+                    <p>Cuando la institución o un docente envíe un comunicado dirigido a su cuenta, aparecerá aquí.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="padre-comunicados-panel">
+            {% if comunicado %}
+                <a class="padre-comunicados-back" href="{{ url_for('padre_comunicados') }}">
+                    <i class="ri-arrow-left-line"></i>
+                    Volver a la bandeja
+                </a>
+
+                <h2>{{ comunicado.titulo }}</h2>
+
+                <div class="padre-comunicado-detail-meta">
+                    <span>
+                        <i class="ri-user-line"></i>
+                        {{ comunicado.emisor }}
+                        ({{ comunicado.rol_emisor }})
+                    </span>
+                    <span>
+                        <i class="ri-calendar-line"></i>
+                        {% if comunicado.fecha_envio %}
+                            {{ comunicado.fecha_envio.strftime('%d/%m/%Y %H:%M') }}
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="padre-comunicado-content">{{ comunicado.contenido }}</div>
+
+                <div class="padre-comunicado-scope">
+                    {% if comunicado.alcance == 'institucional' %}
+                        <i class="ri-building-line"></i>
+                        Comunicado institucional
+                    {% else %}
+                        <i class="ri-group-line"></i>
+                        Comunicado para el grupo
+                        {% if comunicado.nombre_grupo %}
+                            {{ comunicado.nombre_grupo }}
+                            {{ comunicado.nivel }}
+                            {{ comunicado.seccion }}
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="padre-comunicados-empty">
+                    <i class="ri-mail-open-line"></i>
+                    <strong>Seleccione un comunicado</strong>
+                    <p>El contenido del mensaje aparecerá aquí al seleccionarlo en la bandeja de entrada.</p>
+                </div>
+            {% endif %}
+        </section>
+
+    </div>
+</section>
+{% endblock %}

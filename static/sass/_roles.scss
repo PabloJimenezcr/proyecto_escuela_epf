@@ -1,8 +1,4 @@
-// ============================================================
-// EPF - ADMINISTRACION / ROLES
-// Escuela Enrique Pinto Fernandez
-// ============================================================
-
+@use "sass:color";
 
 // ============================================================
 // 1. ADMIN SHELL
@@ -1080,8 +1076,7 @@
         rgba(34, 160, 107, 0.16);
 
     color:
-        darken($success,
-            10%);
+        color.adjust($success, $lightness: -10%, $space: hsl);
 }
 
 
@@ -1100,10 +1095,8 @@
 
     border-color:
         rgba(214, 69, 69, 0.15);
-
     color:
-        darken($error,
-            8%);
+        color.adjust($error, $lightness: -8%, $space: hsl);
 }
 
 
@@ -2275,8 +2268,7 @@
         rgba(242, 177, 52, 0.10);
 
     color:
-        darken($accent-dark,
-            4%);
+        color.adjust($accent-dark, $lightness: -4%, $space: hsl);
 
     font-size:
         $text-xs;

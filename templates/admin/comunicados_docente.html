@@ -1,0 +1,346 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Enviar comunicado | Escuela EPF{% endblock %}
+
+{% block styles %}
+<style>
+.comunicados-page {
+    padding-bottom: 35px;
+    color: #17202a;
+    font-family: "DM Sans", sans-serif;
+}
+.comunicados-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+.comunicados-icon {
+    display: flex;
+    width: 55px;
+    height: 55px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: #eaf2f8;
+    color: #20639b;
+    font-size: 1.65rem;
+}
+.comunicados-kicker {
+    color: #20639b;
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+.comunicados-heading h1 {
+    margin: 4px 0;
+    color: #173f5f;
+    font-family: "Montserrat", sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 800;
+}
+.comunicados-heading p {
+    margin: 0;
+    color: #667085;
+    font-size: .88rem;
+}
+.comunicados-panel {
+    max-width: 1000px;
+    margin-bottom: 22px;
+    padding: 24px;
+    border: 1px solid #e4e7ec;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(23, 63, 95, .045);
+}
+.comunicados-panel h2 {
+    margin: 0;
+    color: #173f5f;
+    font-size: 1rem;
+    font-weight: 800;
+}
+.comunicados-description {
+    margin: 7px 0 22px;
+    color: #667085;
+    font-size: .82rem;
+}
+.comunicados-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+.comunicados-field-full {
+    grid-column: 1 / -1;
+}
+.comunicados-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #344054;
+    font-size: .78rem;
+    font-weight: 800;
+}
+.comunicados-input {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    background: #fff;
+    color: #17202a;
+    font: inherit;
+    font-size: .84rem;
+}
+.comunicados-input:focus {
+    border-color: #20639b;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(32, 99, 155, .1);
+}
+textarea.comunicados-input {
+    min-height: 190px;
+    resize: vertical;
+    line-height: 1.6;
+}
+.comunicados-help {
+    margin-top: 6px;
+    color: #98a2b3;
+    font-size: .72rem;
+}
+.comunicados-info {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    margin-top: 19px;
+    padding: 14px 15px;
+    border: 1px solid #cfe1f2;
+    border-radius: 11px;
+    background: #f1f7fc;
+    color: #24527a;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+.comunicados-info i {
+    margin-top: 1px;
+    font-size: 1.1rem;
+}
+.comunicados-count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 15px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #475467;
+    font-size: .8rem;
+}
+.comunicados-count strong {
+    color: #173f5f;
+}
+.comunicados-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 23px;
+}
+.comunicados-button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 17px;
+    border: 1px solid #173f5f;
+    border-radius: 10px;
+    background: #173f5f;
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+.comunicados-button:hover {
+    background: #20639b;
+    color: #fff;
+}
+.comunicados-button-secondary {
+    border-color: #d0d5dd;
+    background: #fff;
+    color: #344054;
+}
+.comunicados-button-secondary:hover {
+    background: #f8fafc;
+    color: #173f5f;
+}
+.comunicados-alert {
+    margin-bottom: 16px;
+    padding: 12px 15px;
+    border: 1px solid #f1c4c4;
+    border-radius: 10px;
+    background: #fff1f1;
+    color: #b42318;
+    font-size: .85rem;
+}
+.comunicados-alert-success {
+    border-color: #b7e4ce;
+    background: #edf9f2;
+    color: #167347;
+}
+.comunicados-empty {
+    padding: 24px;
+    border: 1px dashed #d0d5dd;
+    border-radius: 12px;
+    color: #667085;
+    text-align: center;
+}
+.comunicados-empty i {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.8rem;
+}
+@media (max-width: 700px) {
+    .comunicados-panel {
+        padding: 17px;
+    }
+    .comunicados-grid {
+        grid-template-columns: 1fr;
+    }
+    .comunicados-field-full {
+        grid-column: auto;
+    }
+    .comunicados-actions .comunicados-button {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="comunicados-page">
+    <header class="comunicados-heading">
+        <div class="comunicados-icon">
+            <i class="ri-megaphone-line"></i>
+        </div>
+        <div>
+            <span class="comunicados-kicker">EPF-09-02</span>
+            <h1>Enviar comunicado a padres</h1>
+            <p>Comparta información importante con los padres de sus estudiantes.</p>
+        </div>
+    </header>
+
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+        <div class="comunicados-alert {% if categoria == 'success' %}comunicados-alert-success{% endif %}">
+            {{ mensaje }}
+        </div>
+    {% endfor %}
+
+    <section class="comunicados-panel">
+        <h2>Información del comunicado</h2>
+        <p class="comunicados-description">
+            Seleccione uno de sus grupos asignados. El comunicado llegará a los padres vinculados a estudiantes activos de ese grupo.
+        </p>
+
+        {% if grupos %}
+            <form method="post" action="{{ url_for('docente_comunicados') }}" id="form-comunicado-docente">
+                <div class="comunicados-grid">
+                    <div class="comunicados-field-full">
+                        <label class="comunicados-label" for="titulo">Título del comunicado</label>
+                        <input
+                            class="comunicados-input"
+                            type="text"
+                            name="titulo"
+                            id="titulo"
+                            maxlength="150"
+                            value="{{ form_data.titulo }}"
+                            placeholder="Ej. Información sobre actividad de clase"
+                            required
+                        >
+                    </div>
+
+                    <div class="comunicados-field-full">
+                        <label class="comunicados-label" for="id_grupo">Grupo destinatario</label>
+                        <select class="comunicados-input" name="id_grupo" id="id_grupo" required>
+                            <option value="">Seleccione uno de sus grupos</option>
+                            {% for grupo in grupos %}
+                                <option
+                                    value="{{ grupo.id_grupo }}"
+                                    data-padres="{{ grupo.total_padres }}"
+                                    {% if form_data.id_grupo|string == grupo.id_grupo|string %}selected{% endif %}
+                                >
+                                    {{ grupo.nombre }} · {{ grupo.nivel }} {{ grupo.seccion }} · {{ grupo.anio_lectivo }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="comunicados-help">Solo aparecen los grupos que tiene asignados el docente.</div>
+                        <div class="comunicados-count" id="resumen-destinatarios">
+                            <span>Padres vinculados al grupo</span>
+                            <strong id="total-padres">Seleccione un grupo</strong>
+                        </div>
+                    </div>
+
+                    <div class="comunicados-field-full">
+                        <label class="comunicados-label" for="contenido">Contenido del comunicado</label>
+                        <textarea
+                            class="comunicados-input"
+                            name="contenido"
+                            id="contenido"
+                            maxlength="10000"
+                            placeholder="Escriba aquí el mensaje que recibirán los padres de familia..."
+                            required
+                        >{{ form_data.contenido }}</textarea>
+                        <div class="comunicados-help">Máximo 10000 caracteres.</div>
+                    </div>
+                </div>
+
+                <div class="comunicados-info">
+                    <i class="ri-information-line"></i>
+                    <span>El comunicado se enviará únicamente a los padres vinculados a estudiantes activos del grupo seleccionado. No se enviará a otros grupos ni a toda la institución.</span>
+                </div>
+
+                <div class="comunicados-actions">
+                    <button class="comunicados-button" type="submit">
+                        <i class="ri-send-plane-line"></i>
+                        Enviar comunicado
+                    </button>
+                    <a class="comunicados-button comunicados-button-secondary" href="{{ url_for('dashboard') }}">
+                        <i class="ri-arrow-left-line"></i>
+                        Volver al panel
+                    </a>
+                </div>
+            </form>
+        {% else %}
+            <div class="comunicados-empty">
+                <i class="ri-group-line"></i>
+                <strong>No tiene grupos asignados</strong>
+                <p>Solicite al administrador que revise sus asignaciones de grupo y materia.</p>
+            </div>
+        {% endif %}
+    </section>
+</section>
+
+<script>
+(function () {
+    const grupo = document.getElementById('id_grupo');
+    const totalPadres = document.getElementById('total-padres');
+
+    if (!grupo || !totalPadres) {
+        return;
+    }
+
+    function actualizarDestinatarios() {
+        const opcion = grupo.options[grupo.selectedIndex];
+
+        if (!opcion || !opcion.value) {
+            totalPadres.textContent = 'Seleccione un grupo';
+            return;
+        }
+
+        const cantidad = opcion.dataset.padres || '0';
+        totalPadres.textContent = cantidad + ' padre(s)';
+    }
+
+    grupo.addEventListener('change', actualizarDestinatarios);
+    actualizarDestinatarios();
+})();
+</script>
+{% endblock %}
