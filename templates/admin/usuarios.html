@@ -610,7 +610,9 @@
                         <select id="id_rol" name="id_rol" class="users-input" required>
                             <option value="" disabled selected>Selecciona un rol</option>
                             {% for r in roles %}
+                            {% if r.nombre not in ['Docente', 'Estudiante', 'Padre de Familia'] %}
                             <option value="{{ r.id_rol }}">{{ r.nombre }}</option>
+                            {% endif %}
                             {% endfor %}
                         </select>
                     </div>
